@@ -1,0 +1,38 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace University.Models
+{
+    public class Department
+    {
+        [Key]
+        public int Id { get; set; }
+
+        [Required]
+        [StringLength(100)]
+        public required string Name { get; set; }
+
+        [StringLength(20)]
+        public required string Code { get; set; }
+
+        public required string Description { get; set; }
+
+        public int HeadOfDepartmentId { get; set; }
+
+        public int? FacultyId { get; set; }
+
+        public DateTime EstablishedDate { get; set; }
+        public DateTime CreatedAt {get;set;}
+        public DateTime UpdatedAt {get;set;}
+        public int MinPersentage { get; set; }
+
+        // Navigation properties
+        [ForeignKey("HeadOfDepartmentId")]
+        public virtual Doctor? HeadOfDepartment { get; set; }
+        public virtual Faculty? Faculty { get; set; }
+        public virtual ICollection<Student>? Students { get; set; }
+        public virtual ICollection<Doctor>? Doctors { get; set; }
+        public virtual ICollection<Course>? Courses { get; set; }
+        public virtual ICollection<ProgramModel>? Programs { get; set; }
+    }
+}

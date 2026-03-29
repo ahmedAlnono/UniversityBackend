@@ -1,0 +1,546 @@
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using University.Data;
+using University.DTOs;
+using University.Models;
+using University.Services.Interfaces;
+
+namespace University.Services
+{
+    public class ExamService(
+        AppDbContext context,
+        ILogger<ExamService> logger
+    ) : IExamService
+    {
+        public async Task<int?> CreateExamAsync(CreateExamDto dto)
+        {
+            try
+            {
+                var course = await context.Courses.AnyAsync(
+                    c => c.Id == dto.CourseId &&
+                    c.DoctorId == dto.DoctorId
+                );
+                if (course is false)
+                {
+                    throw new Exception("course not found or doctor not allowed to create exam");
+                }
+                var exam = new Exam
+                {
+                    Title = dto.Title,
+                    Description = dto.Description,
+                    CourseId = dto.CourseId,
+                    ExamDate = dto.ExamDate,
+                    StartTime = dto.StartTime,
+                    EndTime = dto.EndTime,
+                    Location = dto.Location,
+                    TotalMarks = dto.TotalMarks,
+                    PassingMarks = dto.PassingMarks,
+                    ExamType = dto.ExamType,
+                };
+                context.Exams.Add(exam);
+                await context.SaveChangesAsync();
+                return exam.Id;
+            }
+            catch (System.Exception)
+            {
+                logger.LogWarning("fail to create new exam");
+                throw;
+            }
+        }
+
+        public async Task<bool> UpdateExamAsync(UpdateExamDto dto, int doctorId)
+        {
+            try
+            {
+                var exam = await context.Exams
+                    .FirstOrDefaultAsync(e => e.Id == dto.ExamId && e.DoctorId == doctorId)
+                    ?? throw new Exception("Exam not found");
+
+                // Check if exam is published
+                if (exam.Status == "Ongoing")
+                {
+                    throw new Exception("Cannot update published exam");
+                }
+
+                exam.Title = dto.Title;
+                exam.Description = dto.Description;
+                exam.ExamDate = dto.ExamDate;
+                exam.StartTime = dto.StartTime;
+                exam.EndTime = dto.EndTime;
+                exam.Location = dto.Location;
+                exam.TotalMarks = dto.TotalMarks;
+                exam.PassingMarks = dto.PassingMarks;
+                exam.ExamType = dto.ExamType;
+
+                await context.SaveChangesAsync();
+
+                logger.LogInformation("Exam {ExamId} updated successfully", exam.Id);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to update exam {ExamId}", dto.ExamId);
+                throw;
+            }
+        }
+
+        public async Task<int?> CreateQustionAsync(CreateExamQuestionDto dto, int doctorId)
+        {
+            try
+            {
+
+                if (!await context.Exams.AnyAsync(
+                    e => e.Id == dto.ExamId &&
+                    e.DoctorId == doctorId
+                ))
+                {
+                    throw new Exception("Exam not found or doctor can't add question to this exam");
+                }
+                if (dto.QuestionType == "MultipleChoice" && (dto.Options == null || dto.Options.Count < 2))
+                {
+                    throw new Exception("Multiple choice questions must have at least 2 options");
+                }
+
+                if (dto.QuestionType == "TrueFalse" && (dto.Options == null || dto.Options.Count != 2))
+                {
+                    throw new Exception("True/False questions must have exactly 2 options");
+                }
+                if (dto.QuestionType == "MultipleChoice" && !dto.Options.Contains(dto.CorrectAnswer))
+                {
+                    throw new Exception("Correct answer must be one of the options");
+                }
+                if (dto.QuestionType == "TrueFalse" &&
+    !(dto.CorrectAnswer.Equals("True", StringComparison.OrdinalIgnoreCase) ||
+      dto.CorrectAnswer.Equals("False", StringComparison.OrdinalIgnoreCase)))
+                {
+                    throw new Exception("True/False questions must have 'True' or 'False' as correct answer");
+                }
+                var optionsJson = JsonSerializer.Serialize(dto.Options);
+                var question = new ExamQuestion
+                {
+                    QuestionText = dto.QuestionText,
+                    QuestionType = dto.QuestionType,
+                    Marks = dto.Marks,
+                    CorrectAnswer = dto.CorrectAnswer,
+                    Options = optionsJson,
+                    ExamId = dto.ExamId,
+                };
+                context.ExamQuestions.Add(question);
+                await context.SaveChangesAsync();
+                logger.LogInformation("Question created successfully with ID {QuestionId} for Exam {ExamId}", question.Id, dto.ExamId);
+                return question.Id;
+            }
+            catch (System.Exception)
+            {
+
+                throw;
+            }
+        }
+
+        public async Task<ExamQuestionResponseDto?> GetQuestionByIdAsync(int questionId)
+        {
+            try
+            {
+                var question = await context.ExamQuestions
+                    .FirstOrDefaultAsync(q => q.Id == questionId);
+
+                if (question == null)
+                    return null;
+
+                return new ExamQuestionResponseDto
+                {
+                    Id = question.Id,
+                    QuestionText = question.QuestionText,
+                    QuestionType = question.QuestionType,
+                    Marks = question.Marks,
+                    CorrectAnswer = question.CorrectAnswer,
+                    Options = question.GetOptions(), // Using helper method to get parsed options
+                    ExamId = question.ExamId
+                };
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to get question {QuestionId}", questionId);
+                throw;
+            }
+        }
+        public async Task<bool> UpdateQuestionAsync(UpdateExamQuestionDto dto, int doctorId)
+        {
+            try
+            {
+                var question = await context.ExamQuestions
+                    .Include(q => q.Exam)
+                    .FirstOrDefaultAsync(q => q.Id == dto.QuestionId)
+                    ?? throw new Exception("Question not found");
+                if (question.Exam is null)
+                {
+                    throw new Exception("Exam not found");
+                }
+                // Verify doctor owns the exam
+                if (question.Exam.DoctorId != doctorId)
+                    throw new Exception("You are not authorized to update this question");
+
+                // Update properties
+                question.QuestionText = dto.QuestionText;
+                question.QuestionType = dto.QuestionType;
+                question.Marks = dto.Marks;
+                question.CorrectAnswer = dto.CorrectAnswer;
+
+                // Update options if provided
+                if (dto.Options != null && dto.Options.Any())
+                {
+                    question.SetOptions(dto.Options); // Using helper method to set options
+                }
+
+                await context.SaveChangesAsync();
+
+                logger.LogInformation("Question {QuestionId} updated successfully", question.Id);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to update question {QuestionId}", dto.QuestionId);
+                throw;
+            }
+        }
+
+        public async Task<ExamResponseDto?> GetExamByIdAsync(int examId, int doctorId)
+        {
+            try
+            {
+                var exam = await context.Exams
+                    .Include(e => e.Course)
+                    .Include(e => e.ExamQuestions)
+                    .FirstOrDefaultAsync(e => e.Id == examId && e.DoctorId == doctorId);
+
+                if (exam == null)
+                    return null;
+
+                return new ExamResponseDto
+                {
+                    Id = exam.Id,
+                    Title = exam.Title,
+                    Description = exam.Description,
+                    CourseId = exam.CourseId,
+                    // CourseName = exam.Course.Title,
+                    CourseName = exam.Course != null ? exam.Course.Title : "no couse",
+                    ExamDate = exam.ExamDate,
+                    StartTime = exam.StartTime,
+                    EndTime = exam.EndTime,
+                    Location = exam.Location,
+                    TotalMarks = exam.TotalMarks,
+                    PassingMarks = exam.PassingMarks,
+                    ExamType = exam.ExamType,
+                    Status = exam.Status,
+                    Questions = exam.ExamQuestions?.Select(q => new ExamQuestionResponseDto
+                    {
+                        Id = q.Id,
+                        QuestionText = q.QuestionText,
+                        QuestionType = q.QuestionType,
+                        Marks = q.Marks,
+                        CorrectAnswer = q.CorrectAnswer,
+                        Options = q.GetOptions(),
+                        ExamId = q.ExamId
+                    }).ToList()
+                };
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to get exam {ExamId}", examId);
+                throw;
+            }
+        }
+
+        public async Task<IEnumerable<ExamListResponseDto>> GetExamsByDoctorIdAsync(int doctorId)
+        {
+            try
+            {
+                var exams = await context.Exams
+                    .Include(e => e.Course)
+                    .Where(e => e.DoctorId == doctorId && e.Course != null)
+                    .OrderByDescending(e => e.ExamDate)
+                    .Select(e => new ExamListResponseDto
+                    {
+                        Id = e.Id,
+                        Title = e.Title,
+                        CourseName = e.Course != null ? e.Course.Title : "No Course",
+                        ExamDate = e.ExamDate,
+                        ExamType = e.ExamType,
+                        TotalMarks = e.TotalMarks,
+                        QuestionCount = e.ExamQuestions != null ? e.ExamQuestions.Count : 0,
+                        Status = e.Status
+                    })
+                    .ToListAsync();
+
+                return exams;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to get exams for doctor {DoctorId}", doctorId);
+                throw;
+            }
+        }
+
+        public async Task<IEnumerable<ExamListResponseDto>> GetExamsByCourseIdAsync(int courseId)
+        {
+            try
+            {
+                var exams = await context.Exams
+                    .Where(e => e.CourseId == courseId)
+                    .OrderByDescending(e => e.ExamDate)
+                    .Select(e => new ExamListResponseDto
+                    {
+                        Id = e.Id,
+                        Title = e.Title,
+                        // CourseName = e.Course.Title,
+                        CourseName = e.Course != null ? e.Course.Title : "no course",
+                        ExamDate = e.ExamDate,
+                        ExamType = e.ExamType,
+                        TotalMarks = e.TotalMarks,
+                        // QuestionCount = e.ExamQuestions.Count,
+                        QuestionCount = e.ExamQuestions != null ? e.ExamQuestions.Count : 0,
+                        Status = e.Status
+                    })
+                    .ToListAsync();
+
+                return exams;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to get exams for course {CourseId}", courseId);
+                throw;
+            }
+        }
+
+        public async Task<bool> PublishExamAsync(int examId, int doctorId)
+        {
+            try
+            {
+                var exam = await context.Exams
+                    .Include(e => e.ExamQuestions)
+                    .FirstOrDefaultAsync(e => e.Id == examId && e.DoctorId == doctorId)
+                    ?? throw new Exception("Exam not found");
+                if(exam.ExamQuestions is null)
+                {
+                    throw new Exception("question is null");
+                }
+                // Validate exam has questions
+                if (exam.ExamQuestions.Count == 0)
+                {
+                    throw new Exception("Cannot publish exam without questions");
+                }
+
+                // Validate total marks match
+                var totalQuestionMarks = exam.ExamQuestions.Sum(q => q.Marks);
+                if (totalQuestionMarks != exam.TotalMarks)
+                {
+                    throw new Exception($"Total marks ({totalQuestionMarks}) does not match exam total marks ({exam.TotalMarks})");
+                }
+
+                exam.Status = "Ongoing";
+                exam.ExamDate = DateTime.UtcNow;
+
+                await context.SaveChangesAsync();
+
+                logger.LogInformation("Exam {ExamId} published successfully", examId);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to publish exam {ExamId}", examId);
+                throw;
+            }
+        }
+
+        public async Task<bool> UnpublishExamAsync(int examId, int doctorId)
+        {
+            try
+            {
+                var exam = await context.Exams
+                    .FirstOrDefaultAsync(e => e.Id == examId && e.DoctorId == doctorId)
+                    ?? throw new Exception("Exam not found");
+
+                exam.Status = "Cancelled";
+                await context.SaveChangesAsync();
+
+                logger.LogInformation("Exam {ExamId} unpublished successfully", examId);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to unpublish exam {ExamId}", examId);
+                throw;
+            }
+        }
+
+        public async Task<bool> DeleteExamAsync(int examId, int doctorId)
+        {
+            try
+            {
+                var exam = await context.Exams
+                    .Include(e => e.ExamResults)
+                    .FirstOrDefaultAsync(e => e.Id == examId && e.DoctorId == doctorId)
+                    ?? throw new Exception("Exam not found");
+
+                // Check if any student has submitted this exam
+                if (exam.ExamResults != null && exam.ExamResults.Count != 0)
+                {
+                    throw new Exception("Cannot delete exam that has student submissions");
+                }
+
+                context.Exams.Remove(exam);
+                await context.SaveChangesAsync();
+
+                logger.LogInformation("Exam {ExamId} deleted successfully", examId);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to delete exam {ExamId}", examId);
+                throw;
+            }
+        }
+
+        public async Task<bool> DeleteQuestionAsync(int questionId, int doctorId)
+        {
+            try
+            {
+                var question = await context.ExamQuestions
+                    .Include(q => q.Exam)
+                    .FirstOrDefaultAsync(q => q.Id == questionId)
+                    ?? throw new Exception("Question not found");
+                if(question.Exam is null)
+                {
+                    throw new Exception("Exam is null");
+                }
+                // Verify doctor owns the exam
+                if (question.Exam.DoctorId != doctorId)
+                    throw new Exception("You are not authorized to delete this question");
+
+                // Check if exam is already published
+                if (question.Exam.Status == "Ongoing")
+                {
+                    throw new Exception("Cannot delete question from published exam");
+                }
+
+                context.ExamQuestions.Remove(question);
+                await context.SaveChangesAsync();
+
+                logger.LogInformation("Question {QuestionId} deleted successfully", questionId);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to delete question {QuestionId}", questionId);
+                throw;
+            }
+        }
+
+        public async Task<bool> ValidateExamTimingAsync(int examId)
+        {
+            try
+            {
+                var exam = await context.Exams.FindAsync(examId);
+                if (exam == null)
+                    return false;
+
+                var now = DateTime.UtcNow;
+
+                // Check if exam is active
+                if (exam.ExamDate.Date != now.Date)
+                    return false;
+
+                // Check if current time is within exam duration
+                if (now.TimeOfDay < exam.StartTime || now.TimeOfDay > exam.EndTime)
+                    return false;
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to validate exam timing for {ExamId}", examId);
+                throw;
+            }
+        }
+
+        public async Task<IEnumerable<ExamListResponseDto>> GetUpcomingExamsAsync(int doctorId)
+        {
+            try
+            {
+                var exams = await context.Exams
+                    .Include(e => e.Course)
+                    .Where(e => e.DoctorId == doctorId &&
+                                e.ExamDate >= DateTime.UtcNow.Date &&
+                                e.Status == "Scheduled")
+                    .OrderBy(e => e.ExamDate)
+                    .ThenBy(e => e.StartTime)
+                    .Select(e => new ExamListResponseDto
+                    {
+                        Id = e.Id,
+                        Title = e.Title,
+                        CourseName = e.Course != null ? e.Course.Title : "no course",
+                        ExamDate = e.ExamDate,
+                        ExamType = e.ExamType,
+                        TotalMarks = e.TotalMarks,
+                        QuestionCount = e.ExamQuestions != null ? e.ExamQuestions.Count : 0,
+                        Status = e.Status
+                    })
+                    .ToListAsync();
+
+                return exams;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to get upcoming exams for doctor {DoctorId}", doctorId);
+                throw;
+            }
+        }
+
+        public async Task<int> BulkImportQuestionsAsync(BulkImportQuestionsDto dto, int doctorId)
+        {
+            try
+            {
+                // Verify exam exists and doctor owns it
+                var exam = await context.Exams
+                    .FirstOrDefaultAsync(e => e.Id == dto.ExamId && e.DoctorId == doctorId)
+                    ?? throw new Exception("Exam not found");
+
+                if (exam.Status == "Ongoing")
+                {
+                    throw new Exception("Cannot add questions to published exam");
+                }
+
+                var questions = new List<ExamQuestion>();
+                foreach (var questionDto in dto.Questions)
+                {
+                    var optionsJson = JsonSerializer.Serialize(questionDto.Options);
+
+                    var question = new ExamQuestion
+                    {
+                        QuestionText = questionDto.QuestionText,
+                        QuestionType = questionDto.QuestionType,
+                        Marks = questionDto.Marks,
+                        CorrectAnswer = questionDto.CorrectAnswer,
+                        Options = optionsJson,
+                        ExamId = dto.ExamId
+                    };
+
+                    questions.Add(question);
+                }
+
+                await context.ExamQuestions.AddRangeAsync(questions);
+                await context.SaveChangesAsync();
+
+                logger.LogInformation("Bulk imported {Count} questions to exam {ExamId}",
+                    questions.Count, dto.ExamId);
+
+                return questions.Count;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to bulk import questions to exam {ExamId}", dto.ExamId);
+                throw;
+            }
+        }
+    }
+}

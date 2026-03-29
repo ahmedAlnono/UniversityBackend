@@ -1,0 +1,6 @@
+Models
+student
+doctor
+admin
+course
+sector
