@@ -52,8 +52,9 @@ namespace University.Models
 
         public double CurrentGPA { get; set; }
         public int ProgramId { get; set; }
+        public double CreditRequired {get;set;} = 0.0;
+        public double TotalCredits {get;set;} = 0.0;
 
-        // public double TotalCredits { get; set; }
         // Navigation properties
         [ForeignKey("ProgramId")]
         public virtual ProgramModel? Program { get; set; }

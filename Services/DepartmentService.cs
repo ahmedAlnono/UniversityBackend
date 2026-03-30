@@ -71,12 +71,12 @@ namespace University.Services
             }
         }
 
-        public async Task<bool?> UpdateDepartmentAsync(UpdateDepartmentDto dto, int headOfDepartmentId)
+        public async Task<bool?> UpdateDepartmentAsync(UpdateDepartmentDto dto)
         {
             try
             {
                 var department = await context.Departments
-                    .FirstOrDefaultAsync(d => d.HeadOfDepartmentId == headOfDepartmentId)
+                    .FirstOrDefaultAsync(d => d.Id == dto.Id)
                     ?? throw new Exception("Department not found");
 
                 // Track changes
@@ -99,7 +99,6 @@ namespace University.Services
                     department.FacultyId = dto.FacultyId;
                     hasChanges = true;
                 }
-
                 if (hasChanges)
                 {
                     department.UpdatedAt = DateTime.UtcNow;
@@ -190,7 +189,7 @@ namespace University.Services
                 {
                     if (cachedDepartments is not null)
                     {
-                    logger.LogInformation("Returning departments from cache");
+                        logger.LogInformation("Returning departments from cache");
                         return cachedDepartments;
                     }
                 }

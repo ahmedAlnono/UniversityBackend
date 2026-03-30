@@ -26,20 +26,13 @@ namespace University.Controllers
             }
         }
 
-        [Authorize(Roles = "Doctor")]
+        [Authorize(Roles = "Doctor,Admin")]
         [HttpPut("department")]
         public async Task<IActionResult> UpdateDepartment([FromBody] UpdateDepartmentDto dto)
         {
             try
             {
-                var claims = User.Claims.Select(c => new
-                {
-                    Type = c.Type,
-                    Value = c.Value,
-                    ValueType = c.ValueType
-                });
-                var headOfDepartmentId = claims.ToList()[0].Value;
-                var result = await departmentService.UpdateDepartmentAsync(dto, int.Parse(headOfDepartmentId));
+                var result = await departmentService.UpdateDepartmentAsync(dto);
                 return Ok(new { Success = result });
             }
             catch (System.Exception)

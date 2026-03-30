@@ -123,4 +123,10 @@ namespace University.DTOs
         public string? Feedback { get; set; }
     }
 
+    public class CourseEndDate
+    {
+        public DateTime LastEnrollmentDate { get; set; } = DateTime.UtcNow.AddMonths(6);
+
+    }
+
 }

@@ -131,11 +131,11 @@ namespace University.Services
 
                 var courses = await context
                 .Courses
-                .Include(c=>c.Department)
-                .Include(c=> c.Program)
-                .Include(c=>c.Doctor)
+                .Include(c => c.Department)
+                .Include(c => c.Program)
+                .Include(c => c.Doctor)
                 .Where(c => c.ProgramId == student.ProgramId
-                && c.Department != null && c.Program != null && c.Doctor!=null)
+                && c.Department != null && c.Program != null && c.Doctor != null)
                 .Select(c => new CourseDto
                 {
                     Id = c.Id,
@@ -167,5 +167,33 @@ namespace University.Services
             }
         }
 
+        public async Task<bool?> AdminStartNewSeason(int DepartmentId, int adminId)
+        {
+            try
+            {
+                if (!await context.Admins.AnyAsync(a => a.Id == adminId))
+                {
+                    throw new Exception("you are not admin");
+                }
+                var courses = await context.Courses
+                .AsNoTracking()
+                .Where(c => c.DepartmentId == DepartmentId)
+                .Select(c => new CourseEndDate
+                {
+                    LastEnrollmentDate = c.LastEnrollmentDate
+                }).ToArrayAsync();
+                for (int i = 0; i < courses.Length; i++)
+                {
+                    courses[i].LastEnrollmentDate = DateTime.UtcNow.AddMonths(6);
+                }
+                await context.SaveChangesAsync();
+                return true;
+            }
+            catch (System.Exception ex)
+            {
+                logger.LogWarning(ex, "fail to start new year");
+                throw;
+            }
+        }
     }
 }

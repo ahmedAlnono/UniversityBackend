@@ -16,7 +16,7 @@ namespace University.Models
 
         public DateTime EnrollmentDate { get; set; } = DateTime.UtcNow;
 
-        public required string Status { get; set; } // Enrolled, Completed, Dropped, Withdrawn
+        public required string Status { get; set; } = "Enrolled"; // Enrolled, Completed, Dropped, Faild
 
         public double Grade { get; set; }
 

@@ -15,16 +15,47 @@ namespace University.Services
         {
             try
             {
-                // check if enrollment exist
-                if (await context.Enrollments.AnyAsync(e => e.CourseId == dto.CourseId && e.StudentId == dto.StudentId))
-                {
-                    throw new Exception("enrollment allready exist");
-                }
+                var prevEnrollment = await context.Enrollments
+                .FirstOrDefaultAsync(e => e.CourseId == dto.CourseId
+                && e.StudentId == dto.StudentId);
+
                 var course = await context.Courses
                 .Include(c => c.DepartmentId)
                 .FirstOrDefaultAsync(
                     c => c.Id == dto.CourseId
-                );
+                ) ?? throw new Exception("Course not found");
+                var student = await context.Students
+                .FirstOrDefaultAsync(s => s.Id == dto.StudentId && s.IsActive)
+                ?? throw new Exception("student not found");
+                if (student.ProgramId != course.ProgramId)
+                {
+                    throw new Exception("this course is not in student program");
+                }
+
+                if (course.LastEnrollmentDate < DateTime.Now)
+                {
+                    throw new Exception("too late to enroll the course");
+                }
+                if (prevEnrollment is not null)
+                {
+                    if (prevEnrollment.Status == "Enrolled")
+                    {
+                        throw new Exception("Student allready enrolled");
+                    }
+                    if (prevEnrollment.Status == "Dropped" || prevEnrollment.Status == "Faild")
+                    {
+                        prevEnrollment.Status = "Enrolled";
+                        prevEnrollment.EnrollmentDate = DateTime.UtcNow;
+                        prevEnrollment.CompletionDate = null;
+                        prevEnrollment.Grade = 0;
+                        await context.SaveChangesAsync();
+                        return prevEnrollment.Id;
+                    }
+                }
+                if (course.MaxStudents <= course.EnrolledStudents)
+                {
+                    throw new Exception("course is full with students");
+                }
                 var enrollment = new Enrollment
                 {
                     StudentId = dto.StudentId,
@@ -35,9 +66,9 @@ namespace University.Services
                 await context.SaveChangesAsync();
                 return enrollment.Id;
             }
-            catch (System.Exception)
+            catch (System.Exception ex)
             {
-                logger.LogWarning("fail to create new enrollment");
+                logger.LogWarning(ex, "fail to create new enrollment for student {studentId} and course {courseId}", dto.StudentId, dto.CourseId);
                 throw;
             }
         }
@@ -53,7 +84,7 @@ namespace University.Services
 
                 if (!string.IsNullOrWhiteSpace(dto.Status))
                 {
-                    var validStatuses = new[] { "Enrolled", "Completed", "Dropped", "Failed" };
+                    var validStatuses = new HashSet<string> { "Enrolled", "Completed", "Dropped", "Failed" };
                     if (!validStatuses.Contains(dto.Status))
                     {
                         throw new Exception("Invalid status value");
@@ -67,6 +98,10 @@ namespace University.Services
 
                 if (dto.Grade != 0)
                 {
+                    if (dto.Grade < 0 || dto.Grade > 100)
+                    {
+                        throw new ArgumentException("Grade must be between 0 and 100");
+                    }
                     enrollment.Grade = dto.Grade;
                     enrollment.LetterGrade = dto.LetterGrade ?? CalculateLetterGrade(dto.Grade);
                 }
@@ -80,9 +115,9 @@ namespace University.Services
                 await context.SaveChangesAsync();
                 return true;
             }
-            catch (System.Exception)
+            catch (System.Exception ex)
             {
-                logger.LogWarning("fail to update enrollment");
+                logger.LogWarning(ex, "fail to update enrollment {id}", dto.EnrollmentId);
                 throw;
             }
         }
@@ -210,35 +245,46 @@ namespace University.Services
 
 
                 var enrollments = await context.Enrollments
-                .Include(e => e.Grade)
-                .Include(e => e.Course)
-                .Where(e => e.StudentId == studentId && e.Course != null)
+                .AsNoTracking()
+                .Where(e => e.StudentId == studentId
+                && e.Course != null
+                && e.Status == "Completed")
                 .Select(e => new
                 {
                     Grade = e.Grade,
                     HoursPerWeek = e.Course!.HoursPerWeek
                 }).ToListAsync();
 
-                if (enrollments.Count < 1)
+                if (enrollments.Count == 0)
                 {
                     throw new Exception("No Enrollments to get gpa");
                 }
-                int hours = 0;
-                double grades = 0;
-                for (int i = 0; i < enrollments.Count; i++)
+                double TotalGrades = enrollments.Sum(r => r.Grade * r.HoursPerWeek);
+                int TotalHours = enrollments.Sum(r => r.HoursPerWeek);
+                if (TotalHours == 0)
                 {
-                    hours += enrollments[i].HoursPerWeek;
-                    grades += enrollments[i].Grade * enrollments[i].HoursPerWeek;
+                    throw new Exception();
                 }
-                double GPA = grades / hours;
-
+                double GPA = TotalGrades / TotalHours;
                 student.CurrentGPA = GPA;
-
+                await context.SaveChangesAsync();
                 return GPA;
-            }
-            catch (System.Exception)
-            {
+                // int hours = 0;
+                // double grades = 0;
+                // for (int i = 0; i < enrollments.Count; i++)
+                // {
+                //     hours += enrollments[i].HoursPerWeek;
+                //     grades += enrollments[i].Grade * enrollments[i].HoursPerWeek;
+                // }
+                // double GPA = grades / hours;
 
+                // student.CurrentGPA = GPA;
+
+                // return GPA;
+            }
+            catch (System.Exception ex)
+            {
+                logger.LogError(ex, "Failed to calculate GPA for student {StudentId}", studentId);
                 throw;
             }
         }
@@ -344,32 +390,40 @@ namespace University.Services
         {
             try
             {
-                var enrollments = await context.Enrollments
-                    .Where(e => e.CourseId == courseId)
-                    .ToListAsync();
+                var stats = await context.Enrollments
+                               .AsNoTracking()
+                               .Where(e => e.CourseId == courseId)
+                               .GroupBy(e => 1) // group all into one
+                               .Select(g => new CourseStatisticsDto
+                               {
+                                   TotalEnrolled = g.Count(),
+                                   Completed = g.Count(e => e.Status == "Completed"),
+                                   Dropped = g.Count(e => e.Status == "Dropped"),
+                                   AverageGrade = g.Where(e => e.Status == "Completed").Any()
+                                       ? g.Where(e => e.Status == "Completed").Average(e => e.Grade)
+                                       : 0,
+                                   PassRate = g.Where(e => e.Status == "Completed").Any()
+                                       ? (double)g.Count(e => e.Status == "Completed" && e.Grade >= 60)
+                                         / g.Count(e => e.Status == "Completed") * 100
+                                       : 0
+                               })
+                               .FirstOrDefaultAsync();
 
-                var completedEnrollments = enrollments.Where(e => e.Status == "Completed").ToList();
-
-                var stats = new CourseStatisticsDto
+                if (stats == null)
                 {
-                    TotalEnrolled = enrollments.Count,
-                    Completed = enrollments.Count(e => e.Status == "Completed"),
-                    Dropped = enrollments.Count(e => e.Status == "Dropped"),
-                    AverageGrade = completedEnrollments.Any()
-                        ? completedEnrollments.Average(e => e.Grade)
-                        : 0,
-                    PassRate = completedEnrollments.Any()
-                        ? (double)completedEnrollments.Count(e => e.Grade >= 60) / completedEnrollments.Count * 100
-                        : 0,
-                    GradeDistribution = new Dictionary<string, int>
-                    {
-                        ["A"] = completedEnrollments.Count(e => e.Grade >= 90),
-                        ["B"] = completedEnrollments.Count(e => e.Grade >= 80 && e.Grade < 90),
-                        ["C"] = completedEnrollments.Count(e => e.Grade >= 70 && e.Grade < 80),
-                        ["D"] = completedEnrollments.Count(e => e.Grade >= 60 && e.Grade < 70),
-                        ["F"] = completedEnrollments.Count(e => e.Grade < 60)
-                    }
-                };
+                    return new CourseStatisticsDto();
+                }
+
+                // Grade distribution (separate lightweight query)
+                stats.GradeDistribution = await context.Enrollments
+                    .AsNoTracking()
+                    .Where(e => e.CourseId == courseId && e.Status == "Completed")
+                    .GroupBy(e =>
+                        e.Grade >= 90 ? "A" :
+                        e.Grade >= 80 ? "B" :
+                        e.Grade >= 70 ? "C" :
+                        e.Grade >= 60 ? "D" : "F")
+                    .ToDictionaryAsync(g => g.Key, g => g.Count());
 
                 return stats;
             }
@@ -456,5 +510,5 @@ namespace University.Services
             }
         }
 
-        }
+    }
 }

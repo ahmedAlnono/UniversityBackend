@@ -226,6 +226,5 @@ namespace University.Controllers
                 return StatusCode(500, new { Success = false, Message = "An error occurred" });
             }
         }
-
     }
 }
