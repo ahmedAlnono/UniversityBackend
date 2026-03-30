@@ -14,7 +14,8 @@ namespace University.Controllers
         IDepartmentService departmentService,
         IProgramModelService programModelService,
         IStudentService studentService,
-        IDoctorService doctorService
+        IDoctorService doctorService,
+        ICourseService courseService
     ) : ControllerBase
     {
         [AllowAnonymous]
@@ -278,6 +279,27 @@ namespace University.Controllers
             catch (System.Exception)
             {
                 return BadRequest("you are not admin");
+                throw;
+            }
+        }
+    
+        [Authorize(Roles ="Admin")]
+        [HttpPost("department/{departmentId}/session")]
+        public async Task<ActionResult<bool?>> StartSession(int departmentId)
+        {
+            try
+            {
+                var id = User.Claims.Select(c => new
+                {
+                    Type = c.Type,
+                    Value = c.Value,
+                    ValueType = c.ValueType
+                }).ToList()[0].Value;
+                return Ok(await courseService.AdminStartNewSeason(departmentId,int.Parse(id)));
+            }
+            catch (System.Exception)
+            {
+                return BadRequest("fail to start new session");
                 throw;
             }
         }

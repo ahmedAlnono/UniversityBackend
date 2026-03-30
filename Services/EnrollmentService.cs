@@ -27,6 +27,12 @@ namespace University.Services
                 var student = await context.Students
                 .FirstOrDefaultAsync(s => s.Id == dto.StudentId && s.IsActive)
                 ?? throw new Exception("student not found");
+
+                if(course.PrerequisiteCourseId != 0)
+                {
+                    if(!await context.Enrollments.AnyAsync(e=>e.CourseId == course.PrerequisiteCourseId))
+                        throw new Exception("couse has prerequired course");
+                }
                 if (student.ProgramId != course.ProgramId)
                 {
                     throw new Exception("this course is not in student program");

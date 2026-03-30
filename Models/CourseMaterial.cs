@@ -26,6 +26,7 @@ namespace University.Models
 
         public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
 
+        public DateTime StartDate {get;set;} = DateTime.UtcNow;
         public int Downloads { get; set; } = 0;
 
         // Navigation properties

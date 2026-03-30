@@ -91,7 +91,11 @@ namespace University.Services
         {
             try
             {
-                if (await context.Courses.AnyAsync(
+                if (!await context.Doctors.AnyAsync(d=>d.Id == doctorId))
+                {
+                    throw new Exception("you are not doctor");
+                }
+                if (!await context.Courses.AnyAsync(
                     c => c.Id == dto.CourseId &&
                     c.DoctorId == doctorId
                 ))
@@ -105,16 +109,17 @@ namespace University.Services
                     CourseId = dto.CourseId,
                     MaterialType = dto.MaterialType,
                     FileUrl = dto.FileUrl,
-                    DoctorId = doctorId
+                    DoctorId = doctorId,
+                    StartDate =dto.StartDate
                 };
 
                 context.CourseMaterials.Add(material);
                 await context.SaveChangesAsync();
                 return material.Id;
             }
-            catch (System.Exception)
+            catch (System.Exception ex)
             {
-
+                logger.LogWarning(ex , "fail to create course material with doctorId {id}", doctorId);
                 throw;
             }
         }

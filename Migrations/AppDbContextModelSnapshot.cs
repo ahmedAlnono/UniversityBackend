@@ -278,6 +278,9 @@ namespace University.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTime>("LastEnrollmentDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("MaxStudents")
                         .HasColumnType("integer");
 
@@ -340,6 +343,9 @@ namespace University.Migrations
                     b.Property<string>("MaterialType")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -857,6 +863,9 @@ namespace University.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<double>("CreditRequired")
+                        .HasColumnType("double precision");
+
                     b.Property<double>("CurrentGPA")
                         .HasColumnType("double precision");
 
@@ -906,6 +915,9 @@ namespace University.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
+
+                    b.Property<double>("TotalCredits")
+                        .HasColumnType("double precision");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
