@@ -13,7 +13,7 @@ namespace University.Services
         ITokenService tokenService,
         ILogger<AuthService> logger) : IAuthService
     {
-        private readonly AppDbContext _context = context;
+        private readonly AppDbContext context = context;
         private readonly ITokenService _tokenService = tokenService;
         private readonly ILogger<AuthService> _logger = logger;
 
@@ -22,10 +22,10 @@ namespace University.Services
             try
             {
                 // Check if user exists
-                if (await _context.Students.AnyAsync(u => u.Email == registerDto.Email))
+                if (await context.Students.AnyAsync(u => u.Email == registerDto.Email))
                     throw new Exception("Email already exists");
 
-                if (await _context.Students.AnyAsync(u => u.PhoneNumber == registerDto.PhoneNumber))
+                if (await context.Students.AnyAsync(u => u.PhoneNumber == registerDto.PhoneNumber))
                     throw new Exception("Phone already exists");
 
                 // Create password hash
@@ -45,8 +45,8 @@ namespace University.Services
                     // DateOfBirth = registerDto.DateOfBirth
                 };
 
-                _context.Students.Add(student);
-                await _context.SaveChangesAsync();
+                context.Students.Add(student);
+                await context.SaveChangesAsync();
 
                 // Generate token
                 var token = _tokenService.GenerateStudentToken(student);
@@ -71,7 +71,7 @@ namespace University.Services
         {
             try
             {
-                var student = await _context.Students
+                var student = await context.Students
                     .FirstOrDefaultAsync(u => u.Email == loginDto.Email);
 
                 if (student == null)
@@ -113,10 +113,10 @@ namespace University.Services
             try
             {
                 // Check if user exists
-                if (await _context.Doctors.AnyAsync(u => u.Email == registerDto.Email))
+                if (await context.Doctors.AnyAsync(u => u.Email == registerDto.Email))
                     throw new Exception("Email already exists");
 
-                if (await _context.Doctors.AnyAsync(u => u.PhoneNumber == registerDto.PhoneNumber))
+                if (await context.Doctors.AnyAsync(u => u.PhoneNumber == registerDto.PhoneNumber))
                     throw new Exception("Phone already exists");
 
                 // Create password hash
@@ -138,8 +138,8 @@ namespace University.Services
                     Specialization = registerDto.Specialization
                 };
 
-                _context.Doctors.Add(doctor);
-                await _context.SaveChangesAsync();
+                context.Doctors.Add(doctor);
+                await context.SaveChangesAsync();
 
                 // Generate token
                 var token = _tokenService.GenerateDoctorToken(doctor);
@@ -164,7 +164,7 @@ namespace University.Services
         {
             try
             {
-                var doctor = await _context.Doctors
+                var doctor = await context.Doctors
                     .FirstOrDefaultAsync(u => u.Email == loginDto.Email);
 
                 if (doctor == null)
@@ -209,13 +209,13 @@ namespace University.Services
                     throw new Exception("Cann't Create new admin");
                 }
                 // Check if user exists
-                if (await _context.Admins.AnyAsync(u => u.AdminNumber == registerDto.AdminNumber))
+                if (await context.Admins.AnyAsync(u => u.AdminNumber == registerDto.AdminNumber))
                     throw new Exception("Admin Allready exists");
 
-                if (await _context.Admins.AnyAsync(u => u.Email == registerDto.Email))
+                if (await context.Admins.AnyAsync(u => u.Email == registerDto.Email))
                     throw new Exception("Email already exists");
 
-                if (await _context.Admins.AnyAsync(u => u.PhoneNumber == registerDto.PhoneNumber))
+                if (await context.Admins.AnyAsync(u => u.PhoneNumber == registerDto.PhoneNumber))
                     throw new Exception("Phone already exists");
                 // Create password hash
                 using var hmac = new HMACSHA512();
@@ -236,8 +236,8 @@ namespace University.Services
                     IsActive = false
                 };
 
-                _context.Admins.Add(admin);
-                await _context.SaveChangesAsync();
+                context.Admins.Add(admin);
+                await context.SaveChangesAsync();
 
                 // Generate token
                 var token = _tokenService.GenerateAdminToken(admin);
@@ -262,7 +262,7 @@ namespace University.Services
         {
             try
             {
-                var admin = await _context.Admins
+                var admin = await context.Admins
                     .FirstOrDefaultAsync(u => u.Email == loginDto.Email);
 
                 if (admin == null)

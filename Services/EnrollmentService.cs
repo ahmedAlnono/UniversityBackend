@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using University.Data;
 using University.DTOs;
 using University.Models;
@@ -8,9 +9,13 @@ namespace University.Services
 {
     public class EnrollmentService(
         AppDbContext context,
-        ILogger<EnrollmentService> logger
+        ILogger<EnrollmentService> logger,
+        IMemoryCache memoryCache
     ) : IEnrollmentService
     {
+        private const int CACHE_DURATION_MINUTES = 30;
+        private const string ENROLLMENT_CACHE_KEY_PREFIX = "enrollment_";
+        private const string STUDENT_ENROLLMENTS_CACHE_KEY = "student_enrollments_";
         public async Task<int> CreateEnrollment(CreateEnrollmentDto dto)
         {
             try
@@ -28,9 +33,9 @@ namespace University.Services
                 .FirstOrDefaultAsync(s => s.Id == dto.StudentId && s.IsActive)
                 ?? throw new Exception("student not found");
 
-                if(course.PrerequisiteCourseId != 0)
+                if (course.PrerequisiteCourseId != 0)
                 {
-                    if(!await context.Enrollments.AnyAsync(e=>e.CourseId == course.PrerequisiteCourseId))
+                    if (!await context.Enrollments.AnyAsync(e => e.CourseId == course.PrerequisiteCourseId))
                         throw new Exception("couse has prerequired course");
                 }
                 if (student.ProgramId != course.ProgramId)
@@ -118,6 +123,7 @@ namespace University.Services
                 {
                     enrollment.CompletionDate = dto.CompletionDate;
                 }
+                InvalidateStudentEnrollmentsCache(enrollment.StudentId);
                 await context.SaveChangesAsync();
                 return true;
             }
@@ -151,12 +157,9 @@ namespace University.Services
                     {
                         Id = e.Id,
                         StudentId = e.StudentId,
-                        // StudentName = e.Student.FullName,
                         StudentName = e.Student != null ? e.Student.FullName : "no student",
                         CourseId = e.CourseId,
-                        // CourseTitle = e.Course.Title,
                         CourseTitle = e.Course != null ? e.Course.Title : "no course",
-                        // CourseCode = e.Course.Code,
                         CourseCode = e.Course != null ? e.Course.Code : "no course",
                         Status = e.Status,
                         Grade = e.Grade,
@@ -165,7 +168,7 @@ namespace University.Services
                         CompletionDate = e.CompletionDate
                     })
                     .ToListAsync();
-
+                memoryCache.Set(STUDENT_ENROLLMENTS_CACHE_KEY + studentId, enrollments, TimeSpan.FromMinutes(CACHE_DURATION_MINUTES));
                 return enrollments;
             }
             catch (Exception ex)
@@ -516,5 +519,11 @@ namespace University.Services
             }
         }
 
+
+        private void InvalidateStudentEnrollmentsCache(int studentId )
+        {
+                string cacheKey = $"{ENROLLMENT_CACHE_KEY_PREFIX}{studentId}";
+                memoryCache.Remove(cacheKey);
+        }
     }
 }

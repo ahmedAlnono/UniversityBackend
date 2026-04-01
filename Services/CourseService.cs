@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using University.Data;
 using University.DTOs;
 using University.Models;
@@ -8,9 +9,14 @@ namespace University.Services
 {
     public class CourseService(
         AppDbContext context,
-        ILogger<CourseService> logger
+        ILogger<CourseService> logger,
+        IMemoryCache memoryCache
     ) : ICourseService
     {
+        private const string COURSE_CACHE_KEY = "course_";
+        private const string DOCTOR_COURSES_CACHE_KEY_PREFIX = "docto_courses_";
+        private const string STUDENT_COURSES_CACHE_KEY_PREFIX = "student_courses_";
+        private const int CACHE_DURATION_MINUTES = 30;
         public async Task<int?> CreateCourseAsync(CreateCourseDto dto, int headOfDepartmentId)
         {
             try
@@ -197,6 +203,41 @@ namespace University.Services
             catch (System.Exception ex)
             {
                 logger.LogWarning(ex, "fail to start new year");
+                throw;
+            }
+        }
+        public async Task<IEnumerable<Course>?> GetAllCoursesAsync(int adminId)
+        {
+            try
+            {
+                if(!await context.Admins.AnyAsync(a=>a.Id == adminId))
+                {
+                    throw new Exception("you are not admin");
+                }
+                return await context.Courses.ToListAsync();
+            }
+            catch (System.Exception)
+            {
+                
+                throw;
+            }
+        }
+    
+        public async Task<IEnumerable<Course>?> GetDoctorCoursesAsync(int doctorId)
+        {
+            try
+            {
+                if(!await context.Doctors.AnyAsync(d=>d.Id == doctorId))
+                {
+                    throw new Exception("you are not doctor");
+                }
+                var courses = await context.Courses.Where(c=>c.DoctorId == doctorId).ToListAsync();
+                memoryCache.Set(DOCTOR_COURSES_CACHE_KEY_PREFIX, courses);
+                return courses;
+            }
+            catch (System.Exception)
+            {
+                
                 throw;
             }
         }

@@ -2,51 +2,131 @@ using System.ComponentModel.DataAnnotations;
 
 namespace University.DTOs
 {
-    public class StudentDto : BaseUserDto
+    // Student DTOs
+    public class StudentDto
     {
-        public string? StudentNumber { get; set; }
-        public DateTime EnrollmentDate { get; set; }
-        public int? DepartmentId { get; set; }
-        public string? DepartmentName { get; set; }
-        public string? CurrentSemester { get; set; }
+        public int Id { get; set; }
+        public string FullName { get; set; }
+        public string Email { get; set; }
+        public string PhoneNumber { get; set; }
+        public string StudentNumber { get; set; }
+        public string DepartmentName { get; set; }
+        public string ProgramName { get; set; }
+        public string CurrentSemester { get; set; }
         public double CurrentGPA { get; set; }
         public double TotalCredits { get; set; }
-
+        public bool IsActive { get; set; }
+        public DateTime EnrollmentDate { get; set; }
+        public DateTime CreatedAt { get; set; }
     }
 
     public class CreateStudentDto
     {
-        public string? FirstName { get; set; }
-        public string? LastName { get; set; }
-        public string? Email { get; set; }
-        public string? Password { get; set; }
-        public string? PhoneNumber { get; set; }
-        public string? Address { get; set; }
-        public DateTime DateOfBirth { get; set; }
-        public string? StudentNumber { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string Email { get; set; }
+        public string Password { get; set; }
+        public string PhoneNumber { get; set; }
+        public string StudentNumber { get; set; }
         public int? DepartmentId { get; set; }
+        public int ProgramId { get; set; }
         public string? CurrentSemester { get; set; }
     }
 
     public class UpdateStudentDto
     {
-        [Required]
-        public required string FirstName { get; set; }
-        [Required]
-        public required string LastName { get; set; }
-        [Required]
-        public required string PhoneNumber { get; set; }
-        [Required]
-        public required int DepartmentId { get; set; }
-        [Required]
-        public required bool IsActive { get; set; }
+        public string? FirstName { get; set; }
+        public string? LastName { get; set; }
+        public string? PhoneNumber { get; set; }
+        public int? DepartmentId { get; set; }
         public string? CurrentSemester { get; set; }
+        public bool? IsActive { get; set; }
     }
 
-    public class StudentDetailDto : StudentDto
+    public class StudentDetailDto
     {
-        public List<EnrollmentDto>? Enrollments { get; set; }
-        public List<ExamResultDto>? ExamResults { get; set; }
-        public double AttendancePercentage { get; set; }
+        public int Id { get; set; }
+        public string FullName { get; set; }
+        public string Email { get; set; }
+        public string PhoneNumber { get; set; }
+        public string StudentNumber { get; set; }
+        public string DepartmentName { get; set; }
+        public string ProgramName { get; set; }
+        public string CurrentSemester { get; set; }
+        public double CurrentGPA { get; set; }
+        public double TotalCredits { get; set; }
+        public double CreditsRequired { get; set; }
+        public bool IsActive { get; set; }
+        public DateTime EnrollmentDate { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public List<CourseSummaryDto> CurrentCourses { get; set; }
+        public List<CourseSummaryDto> CompletedCourses { get; set; }
+        public double AttendanceRate { get; set; }
+        public string AcademicStanding { get; set; }
+        public double ProgressPercentage { get; set; }
+    }
+
+    public class StudentStatisticsDto
+    {
+        public int StudentId { get; set; }
+        public string StudentName { get; set; }
+        public int TotalCoursesTaken { get; set; }
+        public int CompletedCourses { get; set; }
+        public int CurrentCourses { get; set; }
+        public int FailedCourses { get; set; }
+        public double GPA { get; set; }
+        public double TotalCreditsEarned { get; set; }
+        public double CreditsRequired { get; set; }
+        public double ProgressPercentage { get; set; }
+        public GradeDistributionDto GradeDistribution { get; set; }
+        public double AverageAttendance { get; set; }
+        public string AcademicStanding { get; set; }
+        public List<SemesterBreakdownDto> SemesterBreakdown { get; set; }
+    }
+
+    public class CourseSummaryDto
+    {
+        public int CourseId { get; set; }
+        public string CourseCode { get; set; }
+        public string CourseTitle { get; set; }
+        public int Credits { get; set; }
+        public string DoctorName { get; set; }
+        public string Status { get; set; }
+        public double Grade { get; set; }
+        public string LetterGrade { get; set; }
+        public DateTime? CompletionDate { get; set; }
+    }
+
+    public class GradeDistributionDto
+    {
+        public int A { get; set; }
+        public int B { get; set; }
+        public int C { get; set; }
+        public int D { get; set; }
+        public int F { get; set; }
+    }
+
+    public class SemesterBreakdownDto
+    {
+        public string Semester { get; set; }
+        public int CoursesCount { get; set; }
+        public double AverageGrade { get; set; }
+        public int CreditsEarned { get; set; }
+    }
+
+    public class StudentQueryParameters
+    {
+        public string? SearchTerm { get; set; }
+        public int? DepartmentId { get; set; }
+        public int? ProgramId { get; set; }
+        public double? MinGPA { get; set; }
+        public double? MaxGPA { get; set; }
+        public bool? IsActive { get; set; }
+        public string? Semester { get; set; }
+        public int PageNumber { get; set; } = 1;
+        public int PageSize { get; set; } = 10;
+        public string? SortBy { get; set; }
+        public bool SortDescending { get; set; } = false;
+
     }
 }

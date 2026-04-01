@@ -26,6 +26,7 @@ namespace University.Models
 
         public DateTime? CompletionDate { get; set; }
 
+        public string? Semester {get;set;} = "";
         // Navigation properties
         public virtual Student? Student { get; set; }
         public virtual Course? Course { get; set; }
