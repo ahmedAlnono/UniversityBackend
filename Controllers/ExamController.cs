@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using University.DTOs;
@@ -18,14 +19,14 @@ namespace University.Controllers
         {
             try
             {
-                var claims = User.Claims.Select(c => new
-                {
-                    Type = c.Type,
-                    Value = c.Value,
-                    ValueType = c.ValueType
-                });
-                var doctorId = claims.ToList()[0].Value;
-                dto.DoctorId = int.Parse(doctorId);
+                // var claims = User.Claims.Select(c => new
+                // {
+                //     Type = c.Type,
+                //     Value = c.Value,
+                //     ValueType = c.ValueType
+                // });
+                // var doctorId = claims.ToList()[0].Value;
+                dto.DoctorId = GetIdRole(User);
 
                 var result = await examService.CreateExamAsync(dto);
                 return Ok(new { ExamId = result });
@@ -43,15 +44,14 @@ namespace University.Controllers
         {
             try
             {
-                var claims = User.Claims.Select(c => new
-                {
-                    Type = c.Type,
-                    Value = c.Value,
-                    ValueType = c.ValueType
-                });
-                var doctorId = claims.ToList()[0].Value;
-
-                var result = await examService.UpdateExamAsync(dto, int.Parse(doctorId));
+                // var claims = User.Claims.Select(c => new
+                // {
+                //     Type = c.Type,
+                //     Value = c.Value,
+                //     ValueType = c.ValueType
+                // });
+                // var doctorId = claims.ToList()[0].Value;
+                var result = await examService.UpdateExamAsync(dto, GetIdRole(User));
                 return Ok(new { Success = result });
             }
             catch (Exception ex)
@@ -67,15 +67,14 @@ namespace University.Controllers
         {
             try
             {
-                var claims = User.Claims.Select(c => new
-                {
-                    Type = c.Type,
-                    Value = c.Value,
-                    ValueType = c.ValueType
-                });
-                var doctorId = claims.ToList()[0].Value;
-
-                var result = await examService.DeleteExamAsync(examId, int.Parse(doctorId));
+                // var claims = User.Claims.Select(c => new
+                // {
+                //     Type = c.Type,
+                //     Value = c.Value,
+                //     ValueType = c.ValueType
+                // });
+                // var doctorId = claims.ToList()[0].Value;
+                var result = await examService.DeleteExamAsync(examId, GetIdRole(User));
                 return Ok(new { Success = result, Message = "Exam deleted successfully" });
             }
             catch (Exception ex)
@@ -91,15 +90,14 @@ namespace University.Controllers
         {
             try
             {
-                var claims = User.Claims.Select(c => new
-                {
-                    Type = c.Type,
-                    Value = c.Value,
-                    ValueType = c.ValueType
-                });
-                var doctorId = claims.ToList()[0].Value;
-
-                var result = await examService.GetExamByIdAsync(examId, int.Parse(doctorId));
+                // var claims = User.Claims.Select(c => new
+                // {
+                //     Type = c.Type,
+                //     Value = c.Value,
+                //     ValueType = c.ValueType
+                // });
+                // var doctorId = claims.ToList()[0].Value;
+                var result = await examService.GetExamByIdAsync(examId, GetIdRole(User));
                 if (result == null)
                 {
                     return NotFound(new { Message = "Exam not found" });
@@ -119,15 +117,15 @@ namespace University.Controllers
         {
             try
             {
-                var claims = User.Claims.Select(c => new
-                {
-                    Type = c.Type,
-                    Value = c.Value,
-                    ValueType = c.ValueType
-                });
-                var doctorId = claims.ToList()[0].Value;
+                // var claims = User.Claims.Select(c => new
+                // {
+                //     Type = c.Type,
+                //     Value = c.Value,
+                //     ValueType = c.ValueType
+                // });
+                // var doctorId = claims.ToList()[0].Value;
 
-                var result = await examService.GetExamsByDoctorIdAsync(int.Parse(doctorId));
+                var result = await examService.GetExamsByDoctorIdAsync(GetIdRole(User));
                 return Ok(new { Success = true, Data = result });
             }
             catch (Exception ex)
@@ -159,15 +157,14 @@ namespace University.Controllers
         {
             try
             {
-                var claims = User.Claims.Select(c => new
-                {
-                    Type = c.Type,
-                    Value = c.Value,
-                    ValueType = c.ValueType
-                });
-                var doctorId = claims.ToList()[0].Value;
-
-                var result = await examService.GetUpcomingExamsAsync(int.Parse(doctorId));
+                // var claims = User.Claims.Select(c => new
+                // {
+                //     Type = c.Type,
+                //     Value = c.Value,
+                //     ValueType = c.ValueType
+                // });
+                // var doctorId = claims.ToList()[0].Value;
+                var result = await examService.GetUpcomingExamsAsync(GetIdRole(User));
                 return Ok(new { Success = true, Data = result });
             }
             catch (Exception ex)
@@ -355,6 +352,26 @@ namespace University.Controllers
                 logger.LogWarning(ex, "Fail to validate exam timing");
                 return BadRequest(new { Message = ex.Message });
             }
+        }
+
+        private int GetIdRole(ClaimsPrincipal User)
+        {
+
+            return int.Parse(User.Claims.Select(c => new
+            {
+                Type = c.Type,
+                Value = c.Value,
+                ValueType = c.ValueType
+            }).ToList()[0].Value);
+        }
+        private string GetRole(ClaimsPrincipal User)
+        {
+            return User.Claims.Select(c => new
+            {
+                Type = c.Type,
+                Value = c.Value,
+                ValueType = c.ValueType
+            }).ToList()[4].Value;
         }
     }
 }

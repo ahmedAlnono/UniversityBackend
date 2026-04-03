@@ -46,6 +46,7 @@ namespace University.DTOs
     {
         public required string Specialization { get; set; }
         public required string Qualification { get; set; }
+        public required int DepartmentId {get;set;}
     }
 
     public class AuthResponseDto

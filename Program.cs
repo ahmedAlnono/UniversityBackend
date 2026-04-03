@@ -9,6 +9,7 @@ using University.Data;
 using University.Services.Interfaces;
 using University.Services;
 using University.Services.Cache;
+using University.Helpers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -131,7 +132,7 @@ builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
 builder.Services.AddScoped<IProgramModelService, ProgramModelService>();
 builder.Services.AddScoped<IStudentService, StudentService>();
 builder.Services.AddScoped<IDoctorService, DoctorService>();
-
+builder.Services.AddSingleton<IPasswordService, PasswordService>();
 // builder.Services.AddStackExchangeRedisCache(options =>
 // {
 //     options.Configuration = builder.Configuration.GetConnectionString("Redis");

@@ -129,7 +129,7 @@ namespace University.Controllers
 
         [Authorize(Roles = "Admin")]
         [HttpGet("students")]
-        public async Task<ActionResult<IEnumerable<Student>>> GetStudents()
+        public async Task<ActionResult<IEnumerable<Student>>> GetStudents([FromBody] StudentQueryParameters dto)
         {
             try
             {
@@ -139,7 +139,7 @@ namespace University.Controllers
                     Value = c.Value,
                     ValueType = c.ValueType
                 }).ToList()[0].Value;
-                return Ok(studentService.GetAllStudentsAsync(int.Parse(id)));
+                return Ok(studentService.GetAllStudentsAsync(dto));
             }
             catch (System.Exception)
             {

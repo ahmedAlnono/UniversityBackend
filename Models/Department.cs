@@ -22,8 +22,8 @@ namespace University.Models
 
         public int? FacultyId { get; set; }
 
-        public DateTime EstablishedDate { get; set; }
-        public DateTime CreatedAt {get;set;}
+        public DateTime EstablishedDate { get; set; }=DateTime.UtcNow;
+        public DateTime CreatedAt {get;set;}=DateTime.UtcNow;
         public DateTime UpdatedAt {get;set;}
         public int MinPersentage { get; set; }
 

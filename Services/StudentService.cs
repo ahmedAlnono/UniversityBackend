@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using University.Data;
 using University.DTOs;
@@ -9,15 +11,19 @@ namespace University.Services
 {
     public class StudentService(
         AppDbContext context,
-        PasswordService passwordService,
+        IPasswordService passwordService,
         ILogger<StudentService> logger) : IStudentService
     {
         // ==================== CREATE STUDENT ====================
 
-        public async Task<StudentDto> CreateStudentAsync(CreateStudentDto dto)
+        public async Task<StudentDto> CreateStudentAsync(CreateStudentDto dto, int doctorId)
         {
             try
             {
+                if (!await context.Doctors.AnyAsync(d => d.Id == doctorId))
+                {
+                    throw new Exception("you are not doctor");
+                }
                 // Check if email already exists
                 var existingEmail = await context.Students
                     .AnyAsync(s => s.Email == dto.Email);
@@ -85,6 +91,60 @@ namespace University.Services
             catch (Exception ex)
             {
                 logger.LogError(ex, "Failed to create student");
+                throw;
+            }
+        }
+
+        // ==================== Activate Student =====================
+        public async Task<bool?> AdminActivateStudentAsync(int adminId, int studentId)
+        {
+            try
+            {
+                if (!await context.Admins.AnyAsync(a => a.Id == adminId))
+                {
+                    throw new Exception("you are not admin");
+                }
+                var student = await context.Students
+                .AsNoTracking()
+                .FirstOrDefaultAsync(s => s.Id == studentId)
+                ?? throw new Exception("student not found");
+                if (student.IsActive)
+                {
+                    return true;
+                }
+                student.IsActive = true;
+                await context.SaveChangesAsync();
+                return true;
+            }
+            catch (System.Exception)
+            {
+                logger.LogWarning("admin fail to activate student with id {studentId}", studentId);
+                throw;
+            }
+        }
+
+        public async Task<bool?> DoctorActivateStudentAsync(int doctorId, int studentId)
+        {
+            try
+            {
+                if (!await context.Doctors.AnyAsync(d => d.Id == doctorId))
+                {
+                    throw new Exception("you are not doctor");
+                }
+                var student = await context.Students
+                .FirstOrDefaultAsync(s => s.Id == studentId)
+                ?? throw new Exception("student not found");
+                if (student.IsActive)
+                {
+                    return true;
+                }
+                student.IsActive = true;
+                await context.SaveChangesAsync();
+                return true;
+            }
+            catch (System.Exception)
+            {
+
                 throw;
             }
         }
@@ -174,7 +234,7 @@ namespace University.Services
                             Grade = e.Grade,
                             LetterGrade = e.LetterGrade!,
                             CompletionDate = e.CompletionDate
-                        }).ToList() ?? new List<CourseSummaryDto>(),
+                        }).ToList() ?? [],
 
                     // Attendance Summary
                     AttendanceRate = student.Attendances != null && student.Attendances.Any()
@@ -316,7 +376,6 @@ namespace University.Services
 
         // ==================== GET ALL STUDENTS (with filtering and pagination) ====================
 
-        // Service method returning tuple
         public async Task<(IEnumerable<StudentDto> Items, int TotalCount, int TotalPages)>
             GetAllStudentsAsync(StudentQueryParameters parameters)
         {
@@ -700,38 +759,62 @@ namespace University.Services
 
         // ==================== GET STUDENT BY EMAIL ====================
 
-        public async Task<StudentDto> GetStudentByEmailAsync(string email)
+        public async Task<StudentDto> GetStudentByEmailAsync(GetStudentDto dto)
         {
             try
             {
+                if (dto.Email is null)
+                {
+                    throw new Exception("No Email");
+                }
                 var student = await context.Students
                     .Include(s => s.Department)
                     .Include(s => s.Program)
-                    .FirstOrDefaultAsync(s => s.Email == email) ?? throw new KeyNotFoundException($"Student with email {email} not found");
+                    .FirstOrDefaultAsync(s => s.Email == dto.Email)
+                     ?? throw new KeyNotFoundException($"Student with email {dto.Email} not found");
+                using var hmac = new HMACSHA512(student.PasswordSalt);
+                var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(dto.Password));
+                for (int i = 0; i < computedHash.Length; i++)
+                {
+                    if (computedHash[i] != student.PasswordHash[i])
+                        throw new Exception("wrong password");
+                }
                 return MapToStudentDto(student);
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Failed to get student by email {Email}", email);
+                logger.LogError(ex, "Failed to get student by email {Email}", dto.Email);
                 throw;
             }
         }
 
         // ==================== GET STUDENT BY STUDENT NUMBER ====================
 
-        public async Task<StudentDto> GetStudentByStudentNumberAsync(string studentNumber)
+        public async Task<StudentDto> GetStudentByStudentNumberAsync(GetStudentDto dto)
         {
             try
             {
+                if (dto.StudentNumber is null)
+                {
+                    throw new Exception("No StudentNumber");
+                }
                 var student = await context.Students
                     .Include(s => s.Department)
                     .Include(s => s.Program)
-                    .FirstOrDefaultAsync(s => s.StudentNumber == studentNumber) ?? throw new KeyNotFoundException($"Student with number {studentNumber} not found");
+                    .FirstOrDefaultAsync(s => s.StudentNumber == dto.StudentNumber)
+                    ?? throw new KeyNotFoundException($"Student with number {dto.StudentNumber} not found");
+                using var hmac = new HMACSHA512(student.PasswordSalt);
+                var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(dto.Password));
+                for (int i = 0; i < computedHash.Length; i++)
+                {
+                    if (computedHash[i] != student.PasswordHash[i])
+                        throw new Exception("wrong password");
+                }
                 return MapToStudentDto(student);
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Failed to get student by number {StudentNumber}", studentNumber);
+                logger.LogError(ex, "Failed to get student by number {StudentNumber}", dto.StudentNumber);
                 throw;
             }
         }
@@ -844,13 +927,15 @@ namespace University.Services
                 FullName = student.FullName,
                 Email = student.Email,
                 PhoneNumber = student.PhoneNumber,
-                StudentNumber = student.StudentNumber!,
-                DepartmentName = student.Department!.Name,
-                CurrentSemester = student.CurrentSemester!,
+                StudentNumber = student.StudentNumber ?? "N/A",
+                DepartmentName = student.Department?.Name ?? "Not Assigned",  // Use ?. and null-coalescing
+                ProgramName = student.Program?.Name ?? "Not Assigned",        // Use ?. and null-coalescing
+                CurrentSemester = student.CurrentSemester ?? "Not Enrolled",
                 CurrentGPA = student.CurrentGPA,
                 TotalCredits = student.TotalCredits,
                 IsActive = student.IsActive,
                 EnrollmentDate = student.EnrollmentDate,
+                CreatedAt = student.CreatedAt
             };
         }
 
@@ -887,6 +972,102 @@ namespace University.Services
             var random = new Random();
             return new string(Enumerable.Repeat(chars, length)
                 .Select(s => s[random.Next(s.Length)]).ToArray());
+        }
+
+        // Add to StudentService class
+        public async Task<IEnumerable<UpcomingExamDto>> GetUpcomingExamsAsync(int studentId, int daysAhead = 30)
+        {
+            try
+            {
+                // First verify student exists
+                var student = await context.Students
+                    .FirstOrDefaultAsync(s => s.Id == studentId)
+                    ?? throw new KeyNotFoundException($"Student with ID {studentId} not found");
+
+                // Get current date and future date limit
+                var currentDate = DateTime.UtcNow.Date;
+                var futureDate = currentDate.AddDays(daysAhead);
+
+                // Get all exams for courses the student is enrolled in
+                var upcomingExams = await context.Exams
+                    .Include(e => e.Course)
+                        .ThenInclude(c => c!.Doctor)
+                    .Include(e => e.ExamResults)
+                    .Where(e => e.ExamDate >= currentDate &&
+                               e.ExamDate <= futureDate &&
+                               e.Status != "Cancelled" &&
+                               e.Course != null &&
+                               e.Course.Enrollments != null &&
+                               e.Course.Enrollments.Any(en => en.StudentId == studentId && en.Status == "Enrolled"))
+                    .OrderBy(e => e.ExamDate)
+                    .ThenBy(e => e.StartTime)
+                    .Select(e => new UpcomingExamDto
+                    {
+                        ExamId = e.Id,
+                        ExamTitle = e.Title ?? "Untitled Exam",
+                        ExamType = e.ExamType ?? "Standard",
+                        ExamDate = e.ExamDate,
+                        StartTime = e.StartTime,
+                        EndTime = e.EndTime,
+                        Location = e.Location ?? "TBD",
+                        DurationInMinutes = e.DurationInMinutes,
+                        TotalMarks = e.TotalMarks,
+                        PassingMarks = e.PassingMarks,
+
+                        // Course Information
+                        CourseId = e.Course!.Id,
+                        CourseName = e.Course.Title,
+                        CourseCode = e.Course.Code,
+                        CourseTitle = e.Course.Title,
+
+                        // Doctor Information
+                        DoctorId = e.DoctorId,
+                        DoctorName = e.Course.Doctor != null ? e.Course.Doctor.FullName : "Not Assigned",
+
+                        // Status
+                        Status = e.Status ?? "Scheduled",
+                        IsPassed = e.ExamResults != null && e.ExamResults.Any(r => r.StudentId == studentId && r.IsPassed),
+                        IsCompleted = e.ExamResults != null && e.ExamResults.Any(r => r.StudentId == studentId),
+
+                        // Student's info
+                        HasSubmitted = e.ExamResults != null && e.ExamResults.Any(r => r.StudentId == studentId),
+                        StudentScore = e.ExamResults != null
+                            ? e.ExamResults.Where(r => r.StudentId == studentId).Select(r => (double?)r.MarksObtained).FirstOrDefault()
+                            : null
+                    })
+                    .ToListAsync();
+
+                // Calculate days remaining and time until exam
+                foreach (var exam in upcomingExams)
+                {
+                    var examDateTime = exam.ExamDate.Date + exam.StartTime;
+                    var timeUntil = examDateTime - DateTime.UtcNow;
+
+                    exam.DaysRemaining = (int)Math.Ceiling(timeUntil.TotalDays);
+                    exam.TimeUntilExam = FormatTimeUntil(timeUntil);
+                }
+
+                return upcomingExams;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to get upcoming exams for student {StudentId}", studentId);
+                throw;
+            }
+        }
+
+        // Helper method to format time until exam
+        private string FormatTimeUntil(TimeSpan timeUntil)
+        {
+            if (timeUntil.TotalDays >= 7)
+                return $"{(int)timeUntil.TotalDays} days";
+            if (timeUntil.TotalDays >= 1)
+                return $"{(int)timeUntil.TotalDays} days and {timeUntil.Hours} hours";
+            if (timeUntil.TotalHours >= 1)
+                return $"{timeUntil.Hours} hours and {timeUntil.Minutes} minutes";
+            if (timeUntil.TotalMinutes >= 1)
+                return $"{timeUntil.Minutes} minutes";
+            return "Less than a minute";
         }
     }
 }

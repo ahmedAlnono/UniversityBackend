@@ -6,13 +6,13 @@ namespace University.DTOs
     public class StudentDto
     {
         public int Id { get; set; }
-        public string FullName { get; set; }
-        public string Email { get; set; }
-        public string PhoneNumber { get; set; }
-        public string StudentNumber { get; set; }
-        public string DepartmentName { get; set; }
-        public string ProgramName { get; set; }
-        public string CurrentSemester { get; set; }
+        public string FullName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string PhoneNumber { get; set; } = string.Empty;
+        public string StudentNumber { get; set; } = string.Empty;
+        public string DepartmentName { get; set; } = string.Empty;
+        public string ProgramName { get; set; } = string.Empty;
+        public string CurrentSemester { get; set; } = string.Empty;
         public double CurrentGPA { get; set; }
         public double TotalCredits { get; set; }
         public bool IsActive { get; set; }
@@ -22,12 +22,12 @@ namespace University.DTOs
 
     public class CreateStudentDto
     {
-        public string FirstName { get; set; }
-        public string LastName { get; set; }
-        public string Email { get; set; }
-        public string Password { get; set; }
-        public string PhoneNumber { get; set; }
-        public string StudentNumber { get; set; }
+        public string FirstName { get; set; } = string.Empty;
+        public string LastName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public string PhoneNumber { get; set; } = string.Empty;
+        public string StudentNumber { get; set; } = string.Empty;
         public int? DepartmentId { get; set; }
         public int ProgramId { get; set; }
         public string? CurrentSemester { get; set; }
@@ -46,30 +46,30 @@ namespace University.DTOs
     public class StudentDetailDto
     {
         public int Id { get; set; }
-        public string FullName { get; set; }
-        public string Email { get; set; }
-        public string PhoneNumber { get; set; }
-        public string StudentNumber { get; set; }
-        public string DepartmentName { get; set; }
-        public string ProgramName { get; set; }
-        public string CurrentSemester { get; set; }
+        public string FullName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string PhoneNumber { get; set; } = string.Empty;
+        public string StudentNumber { get; set; } = string.Empty;
+        public string DepartmentName { get; set; } = string.Empty;
+        public string ProgramName { get; set; } = string.Empty;
+        public string CurrentSemester { get; set; } = string.Empty;
         public double CurrentGPA { get; set; }
         public double TotalCredits { get; set; }
         public double CreditsRequired { get; set; }
         public bool IsActive { get; set; }
         public DateTime EnrollmentDate { get; set; }
         public DateTime CreatedAt { get; set; }
-        public List<CourseSummaryDto> CurrentCourses { get; set; }
-        public List<CourseSummaryDto> CompletedCourses { get; set; }
+        public List<CourseSummaryDto>? CurrentCourses { get; set; }
+        public List<CourseSummaryDto>? CompletedCourses { get; set; }
         public double AttendanceRate { get; set; }
-        public string AcademicStanding { get; set; }
+        public string AcademicStanding { get; set; } = "";
         public double ProgressPercentage { get; set; }
     }
 
     public class StudentStatisticsDto
     {
         public int StudentId { get; set; }
-        public string StudentName { get; set; }
+        public string StudentName { get; set; } = "";
         public int TotalCoursesTaken { get; set; }
         public int CompletedCourses { get; set; }
         public int CurrentCourses { get; set; }
@@ -78,22 +78,22 @@ namespace University.DTOs
         public double TotalCreditsEarned { get; set; }
         public double CreditsRequired { get; set; }
         public double ProgressPercentage { get; set; }
-        public GradeDistributionDto GradeDistribution { get; set; }
+        public GradeDistributionDto? GradeDistribution { get; set; }
         public double AverageAttendance { get; set; }
-        public string AcademicStanding { get; set; }
-        public List<SemesterBreakdownDto> SemesterBreakdown { get; set; }
+        public string AcademicStanding { get; set; } = "";
+        public List<SemesterBreakdownDto>? SemesterBreakdown { get; set; }
     }
 
     public class CourseSummaryDto
     {
         public int CourseId { get; set; }
-        public string CourseCode { get; set; }
-        public string CourseTitle { get; set; }
+        public string CourseCode { get; set; } = "";
+        public string CourseTitle { get; set; } = "";
         public int Credits { get; set; }
-        public string DoctorName { get; set; }
-        public string Status { get; set; }
+        public string DoctorName { get; set; } = "";
+        public string Status { get; set; } = "";
         public double Grade { get; set; }
-        public string LetterGrade { get; set; }
+        public string LetterGrade { get; set; } = "";
         public DateTime? CompletionDate { get; set; }
     }
 
@@ -108,7 +108,7 @@ namespace University.DTOs
 
     public class SemesterBreakdownDto
     {
-        public string Semester { get; set; }
+        public required string Semester { get; set; }
         public int CoursesCount { get; set; }
         public double AverageGrade { get; set; }
         public int CreditsEarned { get; set; }
@@ -128,5 +128,52 @@ namespace University.DTOs
         public string? SortBy { get; set; }
         public bool SortDescending { get; set; } = false;
 
+    }
+
+    public class GetStudentDto
+    {
+        [EmailAddress]
+        [MinLength(10)]
+        public string? Email { get; set; }
+        [Length(8,8)]
+        public string? StudentNumber { get; set; }
+        public required string Password { get; set; }
+    }
+
+     public class UpcomingExamDto
+    {
+        public int ExamId { get; set; }
+        public string ExamTitle { get; set; } = string.Empty;
+        public string ExamType { get; set; } = string.Empty;
+        public DateTime ExamDate { get; set; }
+        public TimeSpan StartTime { get; set; }
+        public TimeSpan EndTime { get; set; }
+        public string Location { get; set; } = string.Empty;
+        public int DurationInMinutes { get; set; }
+        public int TotalMarks { get; set; }
+        public int PassingMarks { get; set; }
+        
+        // Course Information
+        public int CourseId { get; set; }
+        public string CourseName { get; set; } = string.Empty;
+        public string CourseCode { get; set; } = string.Empty;
+        public string CourseTitle { get; set; } = string.Empty;
+        
+        // Doctor Information
+        public int? DoctorId { get; set; }
+        public string DoctorName { get; set; } = string.Empty;
+        
+        // Status
+        public string Status { get; set; } = string.Empty;
+        public bool IsPassed { get; set; }
+        public bool IsCompleted { get; set; }
+        
+        // Days remaining
+        public int DaysRemaining { get; set; }
+        public string TimeUntilExam { get; set; } = string.Empty;
+        
+        // Student's preparation status (optional)
+        public bool HasSubmitted { get; set; }
+        public double? StudentScore { get; set; }
     }
 }

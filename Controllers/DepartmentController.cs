@@ -11,7 +11,7 @@ namespace University.Controllers
     {
 
         [Authorize(Roles = "Admin")]
-        [HttpPost("department")]
+        [HttpPost("")]
         public async Task<IActionResult> CreateDepartment([FromBody] CreateDepartmentDto dto)
         {
             try

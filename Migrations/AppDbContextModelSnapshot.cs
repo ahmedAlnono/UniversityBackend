@@ -525,6 +525,9 @@ namespace University.Migrations
                     b.Property<string>("LetterGrade")
                         .HasColumnType("text");
 
+                    b.Property<string>("Semester")
+                        .HasColumnType("text");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text");

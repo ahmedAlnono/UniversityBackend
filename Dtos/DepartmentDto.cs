@@ -33,7 +33,6 @@ namespace University.DTOs
         [Required]
         [Range(1, int.MaxValue)]
         public int FacultyId { get; set; }
-        [Required]
         public DateTime EstablishedDate { get; set; }
     }
 

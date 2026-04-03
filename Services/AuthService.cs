@@ -96,7 +96,8 @@ namespace University.Services
                     Expiration = DateTime.Now.AddMinutes(60),
                     UserType = "Student",
                     FullName = student.FullName,
-                    Email = student.Email
+                    Email = student.Email,
+                    UserId = student.Id,
                 };
             }
             catch (Exception ex)
@@ -133,6 +134,7 @@ namespace University.Services
                     PasswordSalt = passwordSalt,
                     CreatedAt = DateTime.UtcNow,
                     PhoneNumber = registerDto.PhoneNumber,
+                    DepartmentId = registerDto.DepartmentId,
                     // DateOfBirth = registerDto.DateOfBirth,
                     Qualification = registerDto.Qualification,
                     Specialization = registerDto.Specialization
@@ -188,7 +190,8 @@ namespace University.Services
                     Expiration = DateTime.Now.AddMinutes(60),
                     UserType = "Doctor",
                     FullName = doctor.FullName,
-                    Email = doctor.Email
+                    Email = doctor.Email,
+                    UserId = doctor.Id
                 };
             }
             catch (Exception ex)
@@ -287,7 +290,8 @@ namespace University.Services
                     Expiration = DateTime.Now.AddMinutes(60),
                     UserType = "Admin",
                     FullName = admin.FullName,
-                    Email = admin.Email
+                    Email = admin.Email,
+                    UserId = admin.Id
                 };
             }
             catch (Exception ex)
