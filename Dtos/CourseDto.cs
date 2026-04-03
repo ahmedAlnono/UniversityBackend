@@ -33,7 +33,7 @@ namespace University.DTOs
         public required int DepartmentId { get; set; }
         public required int ProgramId { get; set; }
         public required int DoctorId { get; set; }
-        public required int PrerequisiteCourseId { get; set; }
+        public int? PrerequisiteCourseId { get; set; } = 0;
         public int MaxStudents { get; set; }
         public string Semester { get; set; } = string.Empty;
         public int AcademicYear { get; set; }

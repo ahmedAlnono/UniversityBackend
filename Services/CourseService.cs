@@ -21,14 +21,13 @@ namespace University.Services
         {
             try
             {
-                if (await context.Courses.AnyAsync(c => c.Code == dto.Code))
+                if (await context.Courses.AnyAsync(c => c.Code == dto.Code || c.Title == dto.Title))
                 {
                     throw new Exception("Course code allready exist");
                 }
 
                 var department = await context.Departments
-                .Include("HeadOfDepartmentId")
-                .Include("Programs")
+                .Include(d => d.Programs)
                 .FirstOrDefaultAsync(d => d.Id == dto.DepartmentId)
                 ?? throw new Exception("department not found");
 
@@ -97,7 +96,7 @@ namespace University.Services
         {
             try
             {
-                if (!await context.Doctors.AnyAsync(d=>d.Id == doctorId))
+                if (!await context.Doctors.AnyAsync(d => d.Id == doctorId))
                 {
                     throw new Exception("you are not doctor");
                 }
@@ -116,7 +115,7 @@ namespace University.Services
                     MaterialType = dto.MaterialType,
                     FileUrl = dto.FileUrl,
                     DoctorId = doctorId,
-                    StartDate =dto.StartDate
+                    StartDate = dto.StartDate
                 };
 
                 context.CourseMaterials.Add(material);
@@ -125,7 +124,7 @@ namespace University.Services
             }
             catch (System.Exception ex)
             {
-                logger.LogWarning(ex , "fail to create course material with doctorId {id}", doctorId);
+                logger.LogWarning(ex, "fail to create course material with doctorId {id}", doctorId);
                 throw;
             }
         }
@@ -210,7 +209,7 @@ namespace University.Services
         {
             try
             {
-                if(!await context.Admins.AnyAsync(a=>a.Id == adminId))
+                if (!await context.Admins.AnyAsync(a => a.Id == adminId))
                 {
                     throw new Exception("you are not admin");
                 }
@@ -218,26 +217,26 @@ namespace University.Services
             }
             catch (System.Exception)
             {
-                
+
                 throw;
             }
         }
-    
+
         public async Task<IEnumerable<Course>?> GetDoctorCoursesAsync(int doctorId)
         {
             try
             {
-                if(!await context.Doctors.AnyAsync(d=>d.Id == doctorId))
+                if (!await context.Doctors.AnyAsync(d => d.Id == doctorId))
                 {
                     throw new Exception("you are not doctor");
                 }
-                var courses = await context.Courses.Where(c=>c.DoctorId == doctorId).ToListAsync();
+                var courses = await context.Courses.Where(c => c.DoctorId == doctorId).ToListAsync();
                 memoryCache.Set(DOCTOR_COURSES_CACHE_KEY_PREFIX, courses);
                 return courses;
             }
             catch (System.Exception)
             {
-                
+
                 throw;
             }
         }
