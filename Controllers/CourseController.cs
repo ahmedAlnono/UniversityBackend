@@ -96,28 +96,82 @@ namespace University.Controllers
             }
         }
 
-        // [Authorize(Roles = "Doctor")]
-        // [HttpGet("doctor-courses")]
-        // public async Task<IActionResult> GetDoctorCourses()
-        // {
-        //     try
-        //     {
-        //         var doctorId = GetIdRole(User);
-        //         var result = await courseService.GetDoctorCoursesAsync(doctorId);
+        [Authorize(Roles = "Doctor")]
+        [HttpGet("doctor-courses")]
+        public async Task<IActionResult> GetDoctorCourses()
+        {
+            try
+            {
+                return Ok(await courseService.GetDoctorCoursesAsync(GetIdRole(User)));
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to get doctor courses");
+                return BadRequest(new { Success = false, Message = ex.Message });
+            }
+        }
 
-        //         return Ok(new
-        //         {
-        //             Success = true,
-        //             Data = result,
-        //             Count = result?.Count() ?? 0
-        //         });
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         logger.LogError(ex, "Failed to get doctor courses");
-        //         return BadRequest(new { Success = false, Message = ex.Message });
-        //     }
-        // }
+        [Authorize(Roles = "Doctor")]
+        [HttpGet("materials/doctor/{id}")]
+        public async Task<ActionResult> GetDoctorCourseMaterials(int id)
+        {
+            try
+            {
+                var doctorId = GetIdRole(User);
+                return Ok(await courseService.DoctorCourseMaterialsAsync(doctorId, id));
+            }
+            catch (System.Exception)
+            {
+                logger.LogWarning("Fail to get doctor materials");
+                throw;
+            }
+        }
+        [Authorize(Roles = "Doctor")]
+        [HttpGet("materials/student/{id}")]
+        public async Task<ActionResult> GetStudentCourseMaterials(int id)
+        {
+            try
+            {
+                var studentId = GetIdRole(User);
+                return Ok(await courseService.StudentCourseMaterialsAsync(studentId, id));
+            }
+            catch (System.Exception)
+            {
+                logger.LogWarning("Fail to get doctor materials");
+                throw;
+            }
+        }
+
+        [Authorize(Roles = "Student")]
+        [HttpGet("avilable")]
+        public async Task<ActionResult> GetAvilableCourses()
+        {
+            try
+            {
+                return Ok(await courseService.GetStudentAvilabeCourse(GetIdRole(User)));
+            }
+            catch (System.Exception)
+            {
+                logger.LogWarning("student with id {id} fail to get avilabe courses",GetIdRole(User));
+                throw;
+            }
+        }
+
+        [Authorize(Roles = "Student")]
+        [HttpGet("avilable/semester")]
+        public async Task<ActionResult> GetStudentAvilableCourseBySemester()
+        {
+            try
+            {
+                var studentId = GetIdRole(User);
+                return Ok(await courseService.GetStudentAvilabeCourseInCurrentSemester(studentId));
+            }
+            catch (System.Exception)
+            {
+                logger.LogWarning("fail to get avialabel courses in current semester for student with id "+ GetIdRole(User));
+                throw;
+            }
+        }
 
         private int GetIdRole(ClaimsPrincipal User)
         {
@@ -129,8 +183,7 @@ namespace University.Controllers
             }).ToList()[0].Value;
             return int.Parse(id);
         }
-
-        
+  
     }
 }
 

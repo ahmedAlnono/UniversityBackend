@@ -16,6 +16,7 @@ namespace University.Services
         private const int CACHE_DURATION_MINUTES = 30;
         private const string ENROLLMENT_CACHE_KEY_PREFIX = "enrollment_";
         private const string STUDENT_ENROLLMENTS_CACHE_KEY = "student_enrollments_";
+    
         public async Task<int> CreateEnrollment(CreateEnrollmentDto dto)
         {
             try
@@ -25,7 +26,6 @@ namespace University.Services
                 && e.StudentId == dto.StudentId);
 
                 var course = await context.Courses
-                .Include(c => c.DepartmentId)
                 .FirstOrDefaultAsync(
                     c => c.Id == dto.CourseId
                 ) ?? throw new Exception("Course not found");
@@ -67,11 +67,18 @@ namespace University.Services
                 {
                     throw new Exception("course is full with students");
                 }
+                var isActive = true;
+                if (student.CreditRequired > 10)
+                {
+                    isActive = false;
+                }
                 var enrollment = new Enrollment
                 {
                     StudentId = dto.StudentId,
                     CourseId = dto.CourseId,
-                    Status = "Enrolled"
+                    Status = "Enrolled",
+                    Semester = course.Semester,
+                    IsActive = isActive
                 };
                 context.Enrollments.Add(enrollment);
                 await context.SaveChangesAsync();
@@ -298,9 +305,6 @@ namespace University.Services
             }
         }
 
-        // ==================== NEW SERVICE FUNCTIONS ====================
-
-        // 1. Drop Enrollment with Authorization
         public async Task<bool> DropEnrollment(int enrollmentId, int userId, string userRole)
         {
             try
@@ -332,7 +336,6 @@ namespace University.Services
             }
         }
 
-        // 2. Bulk Enroll Students
         public async Task<BulkEnrollmentResultDto> BulkEnrollStudentsAsync(int courseId, List<int> studentIds)
         {
             var result = new BulkEnrollmentResultDto
@@ -394,7 +397,6 @@ namespace University.Services
             }
         }
 
-        // 3. Get Course Statistics
         public async Task<CourseStatisticsDto> GetCourseStatisticsAsync(int courseId)
         {
             try
@@ -443,7 +445,6 @@ namespace University.Services
             }
         }
 
-        // 4. Get Single Enrollment Details with Authorization
         public async Task<EnrollmentDto> GetEnrollmentDetailsAsync(int enrollmentId, int userId, string userRole)
         {
             try
@@ -483,7 +484,6 @@ namespace University.Services
             }
         }
 
-        // 5. Update Grade Only
         public async Task<bool> UpdateGradeAsync(int enrollmentId, double grade, string? feedback)
         {
             try
@@ -518,8 +518,6 @@ namespace University.Services
                 throw;
             }
         }
-
-
         private void InvalidateStudentEnrollmentsCache(int studentId )
         {
                 string cacheKey = $"{ENROLLMENT_CACHE_KEY_PREFIX}{studentId}";

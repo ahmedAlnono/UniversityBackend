@@ -48,7 +48,7 @@ namespace University.Models
         public int? DepartmentId { get; set; }
 
         [StringLength(10)]
-        public string? CurrentSemester { get; set; }
+        public int CurrentSemester { get; set; }
 
         public double CurrentGPA { get; set; }
         public int ProgramId { get; set; }

@@ -290,9 +290,8 @@ namespace University.Migrations
                     b.Property<int?>("ProgramId")
                         .HasColumnType("integer");
 
-                    b.Property<string>("Semester")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("Semester")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Title")
                         .IsRequired()

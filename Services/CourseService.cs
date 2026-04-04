@@ -135,7 +135,6 @@ namespace University.Services
             {
                 var student = await context
                 .Students
-                .Include(s => s.ProgramId)
                 .FirstOrDefaultAsync(s => s.Id == StudentId)
                 ?? throw new Exception("student not found");
 
@@ -145,7 +144,8 @@ namespace University.Services
                 .Include(c => c.Program)
                 .Include(c => c.Doctor)
                 .Where(c => c.ProgramId == student.ProgramId
-                && c.Department != null && c.Program != null && c.Doctor != null)
+                && c.Department != null && c.Program != null && c.Doctor != null
+                && c.IsActive)
                 .Select(c => new CourseDto
                 {
                     Id = c.Id,
@@ -230,8 +230,9 @@ namespace University.Services
                 {
                     throw new Exception("you are not doctor");
                 }
-                var courses = await context.Courses.Where(c => c.DoctorId == doctorId).ToListAsync();
-                memoryCache.Set(DOCTOR_COURSES_CACHE_KEY_PREFIX, courses);
+                var courses = await context.Courses.Where(c => c.DoctorId == doctorId)
+                .ToListAsync();
+                memoryCache.Set(DOCTOR_COURSES_CACHE_KEY_PREFIX + doctorId, courses);
                 return courses;
             }
             catch (System.Exception)
@@ -240,5 +241,155 @@ namespace University.Services
                 throw;
             }
         }
+
+        public async Task<IEnumerable<CourseMaterialDto?>> StudentCourseMaterialsAsync(int studentId, int enrollmentId)
+        {
+            try
+            {
+                var student = await context.Students
+                .FirstOrDefaultAsync(s => s.Id == studentId)
+                ?? throw new Exception("student not found");
+                if (student.CreditRequired > 10)
+                {
+                    throw new Exception("you must pay your cridits");
+                }
+                var enrollment = await context.Enrollments
+                .FirstOrDefaultAsync(e => e.Id == enrollmentId)
+                ?? throw new Exception("enrollment not found");
+                if (!enrollment.IsActive)
+                {
+                    throw new Exception("enrollment not active");
+                }
+
+                return await context.CourseMaterials
+                .Where(c => c.CourseId == enrollment.CourseId)
+                .OrderBy(c => c.UploadedAt)
+                .Select(c => new CourseMaterialDto
+                {
+                    Title = c.Title,
+                    Description = c.Description,
+                    CourseId = c.CourseId,
+                    DoctorId = c.DoctorId,
+                    MaterialType = c.MaterialType,
+                    FileUrl = c.FileUrl,
+                    UploadedAt = c.UploadedAt,
+                    Downloads = c.Downloads
+                }).ToListAsync();
+            }
+            catch (System.Exception)
+            {
+
+                throw;
+            }
+        }
+
+        public async Task<IEnumerable<CourseMaterialDto?>> DoctorCourseMaterialsAsync(int doctorId, int courseId)
+        {
+            try
+            {
+                var doctor = await context.Doctors
+                .FirstOrDefaultAsync(d => d.Id == doctorId)
+                ?? throw new Exception("doctor not found");
+
+                if (!await context.Courses
+                .AnyAsync(e => e.Id == courseId))
+                {
+                    throw new Exception("course not found");
+                }
+
+                return await context.CourseMaterials
+                .Where(c => c.CourseId == courseId)
+                .OrderBy(c => c.UploadedAt)
+                .Select(c => new CourseMaterialDto
+                {
+                    Title = c.Title,
+                    Description = c.Description,
+                    CourseId = c.CourseId,
+                    DoctorId = c.DoctorId,
+                    MaterialType = c.MaterialType,
+                    FileUrl = c.FileUrl,
+                    UploadedAt = c.UploadedAt,
+                    Downloads = c.Downloads
+                }).ToListAsync();
+            }
+            catch (System.Exception)
+            {
+
+                throw;
+            }
+        }
+
+        public async Task<IEnumerable<CourseDto>> GetStudentAvilabeCourse(int studentId)
+        {
+            try
+            {
+                var student = await context.Students
+                .FirstOrDefaultAsync()
+                ?? throw new Exception("student not found");
+                return await context.Courses
+                .Include(c => c.Doctor)
+                .Include(c=>c.Department)
+                .OrderBy(c => c.Semester)
+                .Where(c => c.ProgramId == student.ProgramId && c.IsActive)
+                .Select(c => new CourseDto
+                {
+                    Id = c.Id,
+                    Title = c.Title,
+                    Code = c.Code,
+                    Description = c.Description,
+                    Credits = c.Credits,
+                    HoursPerWeek = c.HoursPerWeek,
+                    DoctorName = c.Doctor!.FullName ?? "Unknown",
+                    MaxStudents = c.MaxStudents,
+                    EnrolledStudents = c.EnrolledStudents,
+                    Semester = c.Semester,
+                    AcademicYear = c.AcademicYear,
+                    DepartmentName = c.Department!.Name ?? "Unknown",
+                    IsActive = c.IsActive
+
+                }).ToListAsync();
+            }
+            catch (System.Exception)
+            {
+
+                throw;
+            }
+        }
+    
+        public async Task<IEnumerable<CourseDto>> GetStudentAvilabeCourseInCurrentSemester(int studentId)
+        {
+            try
+            {
+                var student = await context.Students
+                .FirstOrDefaultAsync()
+                ?? throw new Exception("student not found");
+                return await context.Courses
+                .Include(c => c.Doctor)
+                .OrderBy(c => c.Semester)
+                .Where(c => c.ProgramId == student.ProgramId && c.IsActive && c.Semester == student.CurrentSemester)
+                .Select(c => new CourseDto
+                {
+                    Id = c.Id,
+                    Title = c.Title,
+                    Code = c.Code,
+                    Description = c.Description,
+                    Credits = c.Credits,
+                    HoursPerWeek = c.HoursPerWeek,
+                    DoctorName = c.Doctor!.FullName ?? "Unknown",
+                    MaxStudents = c.MaxStudents,
+                    EnrolledStudents = c.EnrolledStudents,
+                    Semester = c.Semester,
+                    AcademicYear = c.AcademicYear,
+                    IsActive = c.IsActive
+                }).ToListAsync();
+            }
+            catch (System.Exception)
+            {
+
+                throw;
+            }
+        }
+    
+    
     }
 }

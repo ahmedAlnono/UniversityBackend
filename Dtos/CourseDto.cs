@@ -18,7 +18,7 @@ namespace University.DTOs
         public string? PrerequisiteCourseName { get; set; }
         public int MaxStudents { get; set; }
         public int EnrolledStudents { get; set; }
-        public string? Semester { get; set; }
+        public int Semester { get; set; }
         public int AcademicYear { get; set; }
         public bool IsActive { get; set; }
     }
@@ -35,7 +35,7 @@ namespace University.DTOs
         public required int DoctorId { get; set; }
         public int? PrerequisiteCourseId { get; set; } = 0;
         public int MaxStudents { get; set; }
-        public string Semester { get; set; } = string.Empty;
+        public int Semester { get; set; }
         public int AcademicYear { get; set; }
     }
 

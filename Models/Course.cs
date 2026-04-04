@@ -30,7 +30,7 @@ namespace University.Models
 
         public int MaxStudents { get; set; }
 
-        public required string Semester { get; set; }
+        public required int Semester { get; set; }
 
         public int AcademicYear { get; set; }
         public int EnrolledStudents { get; set; }

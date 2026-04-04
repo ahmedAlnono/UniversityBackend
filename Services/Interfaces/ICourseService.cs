@@ -1,4 +1,5 @@
 using University.DTOs;
+using University.Models;
 
 namespace University.Services.Interfaces
 {
@@ -9,6 +10,13 @@ namespace University.Services.Interfaces
         public Task<int?> CreateCourseMaterialAsync(CreateCourseMaterialDto dto, int doctorId);
         public Task<IEnumerable<CourseDto>?> SearchAvilableCoursesAsync(int StudentId);
         public Task<bool?> AdminStartNewSeason(int DepartmentId, int adminId);
+        public Task<IEnumerable<Course>?> GetDoctorCoursesAsync(int doctorId);
+        public Task<IEnumerable<CourseMaterialDto?>> DoctorCourseMaterialsAsync(int doctorId, int courseId);
+        public Task<IEnumerable<CourseMaterialDto?>> StudentCourseMaterialsAsync(int studentId, int enrollmentId);
+        public Task<IEnumerable<CourseDto>> GetStudentAvilabeCourseInCurrentSemester(int studentId);
+        public Task<IEnumerable<CourseDto>> GetStudentAvilabeCourse(int studentId);
+
+
         // Task<CourseDto> GetCourseByIdAsync(int courseId);
 
         // // Search courses

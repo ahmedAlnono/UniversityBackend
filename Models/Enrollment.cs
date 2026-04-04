@@ -25,8 +25,9 @@ namespace University.Models
         public int AttendancePercentage { get; set; }
 
         public DateTime? CompletionDate { get; set; }
+        public bool IsActive { get; set; }
 
-        public string? Semester {get;set;} = "";
+        public int Semester { get; set; }
         // Navigation properties
         public virtual Student? Student { get; set; }
         public virtual Course? Course { get; set; }
