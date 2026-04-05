@@ -12,7 +12,7 @@ namespace University.DTOs
         public string StudentNumber { get; set; } = string.Empty;
         public string DepartmentName { get; set; } = string.Empty;
         public string ProgramName { get; set; } = string.Empty;
-        public string CurrentSemester { get; set; } = string.Empty;
+        public int CurrentSemester { get; set; }
         public double CurrentGPA { get; set; }
         public double TotalCredits { get; set; }
         public bool IsActive { get; set; }
@@ -30,7 +30,7 @@ namespace University.DTOs
         public string StudentNumber { get; set; } = string.Empty;
         public int? DepartmentId { get; set; }
         public int ProgramId { get; set; }
-        public string? CurrentSemester { get; set; }
+        public int? CurrentSemester { get; set; }
     }
 
     public class UpdateStudentDto
@@ -39,7 +39,7 @@ namespace University.DTOs
         public string? LastName { get; set; }
         public string? PhoneNumber { get; set; }
         public int? DepartmentId { get; set; }
-        public string? CurrentSemester { get; set; }
+        public int? CurrentSemester { get; set; }
         public bool? IsActive { get; set; }
     }
 
@@ -52,7 +52,7 @@ namespace University.DTOs
         public string StudentNumber { get; set; } = string.Empty;
         public string DepartmentName { get; set; } = string.Empty;
         public string ProgramName { get; set; } = string.Empty;
-        public string CurrentSemester { get; set; } = string.Empty;
+        public int CurrentSemester { get; set; }
         public double CurrentGPA { get; set; }
         public double TotalCredits { get; set; }
         public double CreditsRequired { get; set; }
@@ -108,7 +108,7 @@ namespace University.DTOs
 
     public class SemesterBreakdownDto
     {
-        public required string Semester { get; set; }
+        public required int Semester { get; set; }
         public int CoursesCount { get; set; }
         public double AverageGrade { get; set; }
         public int CreditsEarned { get; set; }

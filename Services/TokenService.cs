@@ -24,8 +24,8 @@ namespace University.Services
                 new(JwtRegisteredClaimNames.Email, user.Email),
                 new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 new(ClaimTypes.Role,"Student"),
-                new("role", "Student"),
-                new("roles", "Student")
+                // new("role", "Student"),
+                // new("roles", "Student")
 
             };
             var tokenDescriptor = new SecurityTokenDescriptor

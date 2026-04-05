@@ -14,7 +14,7 @@ namespace University.Controllers
     ) : ControllerBase
     {
         [Authorize(Roles = "Doctor,Admin")]
-        [HttpPost("course")]
+        [HttpPost()]
         public Task<int?> AddCourse([FromBody] CreateCourseDto dto)
         {
             try

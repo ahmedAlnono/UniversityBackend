@@ -34,8 +34,8 @@ namespace University.Models
 
         public int AcademicYear { get; set; }
         public int EnrolledStudents { get; set; }
-        public DateTime LastEnrollmentDate { get; set; }= DateTime.UtcNow.AddMonths(6);
-
+        public DateTime LastEnrollmentDate { get; set; }= DateTime.UtcNow.AddMonths(3);
+        public DateTime CompletationDate {get;set;}= DateTime.UtcNow.AddMonths(6);
         public bool IsActive { get; set; } = true;
 
         // Navigation properties

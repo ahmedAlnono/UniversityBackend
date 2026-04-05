@@ -73,7 +73,7 @@ namespace University.DTOs
         public string? Status { get; set; }
         public double Grade { get; set; }
         public string? LetterGrade { get; set; }
-        public int AttendancePercentage { get; set; }
+        public int? AttendancePercentage { get; set; }
         public DateTime? CompletionDate { get; set; }
     }
 

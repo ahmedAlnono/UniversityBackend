@@ -11,7 +11,8 @@ namespace University.Services.Interfaces
         Task<ExamResponseDto?> GetExamByIdAsync(int examId, int doctorId);
         Task<IEnumerable<ExamListResponseDto>> GetExamsByDoctorIdAsync(int doctorId);
         Task<IEnumerable<ExamListResponseDto>> GetExamsByCourseIdAsync(int courseId);
-        Task<IEnumerable<ExamListResponseDto>> GetUpcomingExamsAsync(int doctorId);
+        Task<IEnumerable<ExamListResponseDto>> GetDoctorUpcomingExamsAsync(int doctorId);
+        Task<IEnumerable<ExamListResponseDto>> GetStudentUpcomingExamsAsync(int studentId);
         Task<bool> PublishExamAsync(int examId, int doctorId);
         Task<bool> UnpublishExamAsync(int examId, int doctorId);
 

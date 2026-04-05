@@ -73,7 +73,7 @@ namespace University.Services
                     StudentNumber = dto.StudentNumber,
                     DepartmentId = dto.DepartmentId,
                     ProgramId = dto.ProgramId,
-                    CurrentSemester = dto.CurrentSemester ?? "1",
+                    CurrentSemester = dto.CurrentSemester ?? 1,
                     EnrollmentDate = DateTime.UtcNow,
                     IsActive = true,
                     CurrentGPA = 0,
@@ -197,7 +197,7 @@ namespace University.Services
                     StudentNumber = student.StudentNumber ?? "NoNumber",
                     DepartmentName = student.Department?.Name ?? "NoDepartment",
                     ProgramName = student.Program?.Name ?? "NoProgram",
-                    CurrentSemester = student.CurrentSemester ?? "NoSemester",
+                    CurrentSemester = student.CurrentSemester,
                     CurrentGPA = student.CurrentGPA,
                     TotalCredits = student.TotalCredits,
                     CreditsRequired = student.CreditRequired,
@@ -304,9 +304,7 @@ namespace University.Services
 
                     student.DepartmentId = dto.DepartmentId;
                 }
-
-                if (!string.IsNullOrWhiteSpace(dto.CurrentSemester))
-                    student.CurrentSemester = dto.CurrentSemester;
+                    student.CurrentSemester = dto.CurrentSemester?? 1;
 
                 if (dto.IsActive.HasValue)
                     student.IsActive = dto.IsActive.Value;
@@ -443,7 +441,7 @@ namespace University.Services
                         StudentNumber = s.StudentNumber ?? "NoNumber",
                         DepartmentName = s.Department != null ? s.Department.Name : "NoDepartment",
                         ProgramName = s.Program != null ? s.Program.Name : "NoProgram",
-                        CurrentSemester = s.CurrentSemester ?? "NoSemester",
+                        CurrentSemester = s.CurrentSemester,
                         CurrentGPA = s.CurrentGPA,
                         TotalCredits = s.TotalCredits,
                         IsActive = s.IsActive,
@@ -699,7 +697,7 @@ namespace University.Services
 
                     // Semester Breakdown
                     SemesterBreakdown = student.Enrollments?
-                        .Where(e => !string.IsNullOrEmpty(e.Semester))
+                        .Where(e => e.Semester != 0)
                         .GroupBy(e => e.Semester)
                         .Select(g => new SemesterBreakdownDto
                         {
@@ -707,7 +705,7 @@ namespace University.Services
                             CoursesCount = g.Count(),
                             AverageGrade = g.Average(e => e.Grade),
                             CreditsEarned = g.Sum(e => e.Course?.Credits ?? 0)
-                        }).ToList() ?? new List<SemesterBreakdownDto>()
+                        }).ToList() ?? []
                 };
             }
             catch (Exception ex)
@@ -930,7 +928,7 @@ namespace University.Services
                 StudentNumber = student.StudentNumber ?? "N/A",
                 DepartmentName = student.Department?.Name ?? "Not Assigned",  // Use ?. and null-coalescing
                 ProgramName = student.Program?.Name ?? "Not Assigned",        // Use ?. and null-coalescing
-                CurrentSemester = student.CurrentSemester ?? "Not Enrolled",
+                CurrentSemester = student.CurrentSemester,
                 CurrentGPA = student.CurrentGPA,
                 TotalCredits = student.TotalCredits,
                 IsActive = student.IsActive,

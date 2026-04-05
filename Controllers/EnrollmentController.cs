@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using University.DTOs;
@@ -18,6 +19,7 @@ namespace University.Controllers
         {
             try
             {
+                dto.StudentId = GetIdRole(User);
                 var result = await enrollmentService.CreateEnrollment(dto);
                 return Ok(new { EnrollmentId = result });
             }
@@ -104,15 +106,15 @@ namespace University.Controllers
                 throw;
             }
         }
-        
-        
+
+
         [HttpDelete("{enrollmentId}")]
         [Authorize(Roles = "Student,Doctor,Admin")]
         public async Task<IActionResult> DropEnrollment(int enrollmentId)
         {
             try
             {
-                var claims  = User.Claims.Select(c => new
+                var claims = User.Claims.Select(c => new
                 {
                     Type = c.Type,
                     Value = c.Value,
@@ -189,7 +191,7 @@ namespace University.Controllers
         {
             try
             {
-                var claims  = User.Claims.Select(c => new
+                var claims = User.Claims.Select(c => new
                 {
                     Type = c.Type,
                     Value = c.Value,
@@ -226,5 +228,17 @@ namespace University.Controllers
                 return StatusCode(500, new { Success = false, Message = "An error occurred" });
             }
         }
+
+        private int GetIdRole(ClaimsPrincipal User)
+        {
+            var id = User.Claims.Select(c => new
+            {
+                Type = c.Type,
+                Value = c.Value,
+                ValueType = c.ValueType
+            }).ToList()[0].Value;
+            return int.Parse(id);
+        }
+
     }
 }

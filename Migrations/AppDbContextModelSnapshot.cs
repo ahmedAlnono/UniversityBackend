@@ -256,6 +256,9 @@ namespace University.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<DateTime>("CompletationDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("Credits")
                         .HasColumnType("integer");
 
@@ -521,11 +524,14 @@ namespace University.Migrations
                     b.Property<double>("Grade")
                         .HasColumnType("double precision");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("LetterGrade")
                         .HasColumnType("text");
 
-                    b.Property<string>("Semester")
-                        .HasColumnType("text");
+                    b.Property<int>("Semester")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -871,9 +877,9 @@ namespace University.Migrations
                     b.Property<double>("CurrentGPA")
                         .HasColumnType("double precision");
 
-                    b.Property<string>("CurrentSemester")
+                    b.Property<int>("CurrentSemester")
                         .HasMaxLength(10)
-                        .HasColumnType("character varying(10)");
+                        .HasColumnType("integer");
 
                     b.Property<int?>("DepartmentId")
                         .HasColumnType("integer");

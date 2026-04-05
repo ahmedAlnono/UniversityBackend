@@ -293,15 +293,8 @@ namespace University.Controllers
             try
             {
                 var studentId = GetIdRole(User);
-                var result = await studentService.GetUpcomingExamsAsync(studentId, daysAhead);
 
-                return Ok(new
-                {
-                    Success = true,
-                    Data = result,
-                    Count = result.Count(),
-                    DaysAhead = daysAhead
-                });
+                return Ok(await studentService.GetUpcomingExamsAsync(studentId, daysAhead));
             }
             catch (KeyNotFoundException ex)
             {

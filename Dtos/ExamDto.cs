@@ -29,8 +29,8 @@ namespace University.DTOs
         public int CourseId { get; set; }
         public int DoctorId { get; set; }
         public DateTime ExamDate { get; set; }
-        public TimeSpan StartTime { get; set; }
-        public TimeSpan EndTime { get; set; }
+        public TimeSpan StartTime { get; set; } = TimeSpan.FromHours(4.5);
+        public TimeSpan EndTime { get; set; } = TimeSpan.FromHours(5);
         public required string Location { get; set; }
         public int TotalMarks { get; set; }
         public int PassingMarks { get; set; }

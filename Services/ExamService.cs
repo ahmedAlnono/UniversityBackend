@@ -29,6 +29,7 @@ namespace University.Services
                     Title = dto.Title,
                     Description = dto.Description,
                     CourseId = dto.CourseId,
+                    DoctorId = dto.DoctorId,
                     ExamDate = dto.ExamDate,
                     StartTime = dto.StartTime,
                     EndTime = dto.EndTime,
@@ -320,7 +321,7 @@ namespace University.Services
                     .Include(e => e.ExamQuestions)
                     .FirstOrDefaultAsync(e => e.Id == examId && e.DoctorId == doctorId)
                     ?? throw new Exception("Exam not found");
-                if(exam.ExamQuestions is null)
+                if (exam.ExamQuestions is null)
                 {
                     throw new Exception("question is null");
                 }
@@ -409,7 +410,7 @@ namespace University.Services
                     .Include(q => q.Exam)
                     .FirstOrDefaultAsync(q => q.Id == questionId)
                     ?? throw new Exception("Question not found");
-                if(question.Exam is null)
+                if (question.Exam is null)
                 {
                     throw new Exception("Exam is null");
                 }
@@ -463,7 +464,7 @@ namespace University.Services
             }
         }
 
-        public async Task<IEnumerable<ExamListResponseDto>> GetUpcomingExamsAsync(int doctorId)
+        public async Task<IEnumerable<ExamListResponseDto>> GetDoctorUpcomingExamsAsync(int doctorId)
         {
             try
             {
@@ -492,6 +493,50 @@ namespace University.Services
             catch (Exception ex)
             {
                 logger.LogError(ex, "Failed to get upcoming exams for doctor {DoctorId}", doctorId);
+                throw;
+            }
+        }
+        public async Task<IEnumerable<ExamListResponseDto>> GetStudentUpcomingExamsAsync(int studentId)
+        {
+            try
+            {
+                var student = await context.Students
+                .Include(s=>s.Enrollments)
+                .FirstOrDefaultAsync(s=>
+                s.Id == studentId) 
+                ?? throw new Exception("student not found");
+                if (student.Enrollments is null)
+                {
+                    throw new Exception("No enrollments");
+                }
+                var enrollments = student.Enrollments;
+                List<ExamListResponseDto> exams = [];
+                for(int i = 0; i< enrollments.Count; i++)
+                {
+                exams = await context.Exams
+                    .Include(e => e.Course)
+                    .Where(e => e.ExamDate >= DateTime.UtcNow.Date &&
+                                e.Status == "Scheduled")
+                    .OrderBy(e => e.ExamDate)
+                    .ThenBy(e => e.StartTime)
+                    .Select(e => new ExamListResponseDto
+                    {
+                        Id = e.Id,
+                        Title = e.Title,
+                        CourseName = e.Course != null ? e.Course.Title : "no course",
+                        ExamDate = e.ExamDate,
+                        ExamType = e.ExamType,
+                        TotalMarks = e.TotalMarks,
+                        QuestionCount = e.ExamQuestions != null ? e.ExamQuestions.Count : 0,
+                        Status = e.Status
+                    })
+                    .ToListAsync();
+                }
+                return exams;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to get upcoming exams for doctor {studentId}", studentId);
                 throw;
             }
         }

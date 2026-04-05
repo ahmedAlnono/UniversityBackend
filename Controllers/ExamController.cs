@@ -14,7 +14,7 @@ namespace University.Controllers
     ) : ControllerBase
     {
         [Authorize(Roles = "Doctor")]
-        [HttpPost("exam")]
+        [HttpPost("")]
         public async Task<IActionResult> CreateExam([FromBody] CreateExamDto dto)
         {
             try
@@ -27,7 +27,6 @@ namespace University.Controllers
                 // });
                 // var doctorId = claims.ToList()[0].Value;
                 dto.DoctorId = GetIdRole(User);
-
                 var result = await examService.CreateExamAsync(dto);
                 return Ok(new { ExamId = result });
             }
@@ -164,8 +163,7 @@ namespace University.Controllers
                 //     ValueType = c.ValueType
                 // });
                 // var doctorId = claims.ToList()[0].Value;
-                var result = await examService.GetUpcomingExamsAsync(GetIdRole(User));
-                return Ok(new { Success = true, Data = result });
+                return Ok(await examService.GetStudentUpcomingExamsAsync(GetIdRole(User)));
             }
             catch (Exception ex)
             {

@@ -33,7 +33,7 @@ namespace University.Services
                 .FirstOrDefaultAsync(s => s.Id == dto.StudentId && s.IsActive)
                 ?? throw new Exception("student not found");
 
-                if (course.PrerequisiteCourseId != 0)
+                if (course.PrerequisiteCourseId != 0 && course.PrerequisiteCourse is not null)
                 {
                     if (!await context.Enrollments.AnyAsync(e => e.CourseId == course.PrerequisiteCourseId))
                         throw new Exception("couse has prerequired course");
@@ -57,7 +57,7 @@ namespace University.Services
                     {
                         prevEnrollment.Status = "Enrolled";
                         prevEnrollment.EnrollmentDate = DateTime.UtcNow;
-                        prevEnrollment.CompletionDate = null;
+                        prevEnrollment.CompletionDate = course.CompletationDate;
                         prevEnrollment.Grade = 0;
                         await context.SaveChangesAsync();
                         return prevEnrollment.Id;
