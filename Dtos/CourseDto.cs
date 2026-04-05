@@ -7,8 +7,8 @@ namespace University.DTOs
         public string? Title { get; set; }
         public string? Code { get; set; }
         public string? Description { get; set; }
-        public int Credits { get; set; }
-        public int HoursPerWeek { get; set; }
+        public int? Credits { get; set; }
+        public int? HoursPerWeek { get; set; }
         public int? DepartmentId { get; set; }
         public string? DepartmentName { get; set; }
         public int? ProgramId { get; set; }

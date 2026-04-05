@@ -7,5 +7,6 @@ namespace University.Services.Interfaces
     {
         public Task<IEnumerable<Doctor>?> GetAllDoctorsAsync(int adminId);
         public Task<DoctorDto?> GetDoctorsAsync(int doctorId);
+        public Task<DoctorDashBoardStatistics?> GetDoctorDashBoardStatisticsAsync(int doctorId);
     }
 }

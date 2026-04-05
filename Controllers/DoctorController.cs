@@ -27,6 +27,20 @@ namespace University.Controllers
                 throw;
             }
         }
+        [Authorize(Roles = "Doctor")]
+        [HttpGet("dashboard")]
+        public async Task<ActionResult> GetDoctorDashboardStatistics()
+        {
+            try
+            {
+                return Ok(await doctorService.GetDoctorDashBoardStatisticsAsync(GetIdRole(User)));
+            }
+            catch (System.Exception)
+            {
+                logger.LogWarning("fail to get docto dashboard statistics");
+                throw;
+            }
+        }
         private int GetIdRole(ClaimsPrincipal User)
         {
             var id = User.Claims.Select(c => new

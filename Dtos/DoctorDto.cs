@@ -1,7 +1,7 @@
 namespace University.DTOs
 {
     public class DoctorDto : BaseUserDto
-    {        
+    {
         public string? EmployeeNumber { get; set; }
         public DateTime? HireDate { get; set; }
         public string? Qualification { get; set; }
@@ -47,5 +47,14 @@ namespace University.DTOs
     {
         public List<CourseDto>? Courses { get; set; }
         public List<ExamDto>? Exams { get; set; }
+    }
+
+    public class DoctorDashBoardStatistics
+    {
+        public int TotalCourses { get; set; }
+        public int TotalStudent { get; set; }
+        public int UpcommingExams { get; set; }
+        public string Department { get; set; } = "";
+        public IEnumerable<CourseDto>? Courses {get;set;}
     }
 }

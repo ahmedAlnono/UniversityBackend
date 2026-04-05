@@ -81,6 +81,7 @@ namespace University.Services
                     IsActive = isActive
                 };
                 context.Enrollments.Add(enrollment);
+                course.EnrolledStudents+=1;
                 await context.SaveChangesAsync();
                 return enrollment.Id;
             }
@@ -319,10 +320,10 @@ namespace University.Services
                 {
                     throw new UnauthorizedAccessException("You can only drop your own enrollments");
                 }
-
                 // Update status instead of deleting (soft delete)
                 enrollment.Status = "Dropped";
                 enrollment.CompletionDate = DateTime.UtcNow;
+                enrollment.Course?.EnrolledStudents-=1;
 
                 await context.SaveChangesAsync();
                 logger.LogInformation("Enrollment {EnrollmentId} dropped by user {UserId}", enrollmentId, userId);
