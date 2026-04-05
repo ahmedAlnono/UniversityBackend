@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace University.Models
 {
@@ -58,9 +59,13 @@ namespace University.Models
         public bool IsHeadOfDepartment { get; set; } = false;
 
         // Navigation properties
+        [JsonIgnore]
         public virtual Department? Department { get; set; }
+        [JsonIgnore]
         public virtual ICollection<Course>? Courses { get; set; }
+        [JsonIgnore]
         public virtual ICollection<Exam>? Exams { get; set; }
+        [JsonIgnore]
         public virtual ICollection<Assignment>? Assignments { get; set; }
     }
 }

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using University.Data;
+using University.DTOs;
 using University.Models;
 using University.Services.Interfaces;
 
@@ -23,6 +24,39 @@ namespace University.Services
             catch (System.Exception)
             {
                logger.LogWarning("un able to get all doctors"); 
+                throw;
+            }
+        }
+        public async Task<DoctorDto?> GetDoctorsAsync(int doctorId)
+        {
+            try
+            {
+                var doctor = await context.Doctors
+                .Include(d=>d.Department)
+                .FirstOrDefaultAsync(d=>d.Id == doctorId)
+                ?? throw new Exception("Doctor not found");
+                return new DoctorDto
+                {
+                    Id = doctor.Id,
+                    FirstName = doctor.FirstName,
+                    LastName = doctor.LastName,
+                    Email = doctor.Email,
+                    PhoneNumber = doctor.PhoneNumber,
+                    IsActive = doctor.IsActive,
+                    EmployeeNumber = doctor.EmployeeNumber,
+                    HireDate = doctor.HireDate,
+                    Qualification = doctor.Qualification,
+                    Specialization = doctor.Specialization,
+                    DepartmentId = doctor.DepartmentId,
+                    Office = doctor.Office,
+                    OfficeHours = doctor.OfficeHours,
+                    IsHeadOfDepartment = doctor.IsHeadOfDepartment,
+                    DepartmentName = doctor.Department != null? doctor.Department.Name:"Unknown"
+                };
+            }
+            catch (System.Exception)
+            {
+                
                 throw;
             }
         }

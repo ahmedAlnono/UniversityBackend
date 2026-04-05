@@ -1,0 +1,41 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using University.DTOs;
+using University.Services.Interfaces;
+
+namespace University.Controllers
+{
+    [ApiController]
+    [Route("[controller]")]
+    public class DoctorController(
+        IDoctorService doctorService,
+        ILogger<DoctorController> logger
+    ) : ControllerBase
+    {
+        [Authorize(Roles = "Doctor")]
+        [HttpGet]
+        public async Task<ActionResult> GetDoctor()
+        {
+            try
+            {
+                return Ok(await doctorService.GetDoctorsAsync(GetIdRole(User)));
+            }
+            catch (System.Exception)
+            {
+                logger.LogWarning("fail to get doctore details");
+                throw;
+            }
+        }
+        private int GetIdRole(ClaimsPrincipal User)
+        {
+            var id = User.Claims.Select(c => new
+            {
+                Type = c.Type,
+                Value = c.Value,
+                ValueType = c.ValueType
+            }).ToList()[0].Value;
+            return int.Parse(id);
+        }
+    }
+}

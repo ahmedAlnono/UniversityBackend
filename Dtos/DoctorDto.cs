@@ -1,9 +1,9 @@
 namespace University.DTOs
 {
     public class DoctorDto : BaseUserDto
-    {
+    {        
         public string? EmployeeNumber { get; set; }
-        public DateTime HireDate { get; set; }
+        public DateTime? HireDate { get; set; }
         public string? Qualification { get; set; }
         public string? Specialization { get; set; }
         public int? DepartmentId { get; set; }
