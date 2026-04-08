@@ -22,7 +22,7 @@ namespace University.Models
 
         public required string DegreeType { get; set; } // Bachelor, Master, PhD
 
-        public int? DepartmentId { get; set; }
+        public int DepartmentId { get; set; }
 
         public bool IsActive { get; set; } = true;
 

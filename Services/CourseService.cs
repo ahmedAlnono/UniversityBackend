@@ -72,15 +72,22 @@ namespace University.Services
                 .Courses
                 .FirstOrDefaultAsync(c => c.Id == dto.CourseId)
                 ?? throw new Exception("Course not found");
-
+                if(dto.Title is not null)
                 course.Title = dto.Title;
+                if(dto.Description is not null)
                 course.Description = dto.Description;
-                course.Credits = dto.Credits;
-                course.HoursPerWeek = dto.HoursPerWeek;
+                if(dto.Credits.HasValue)
+                course.Credits = (int)dto.Credits;
+                if(dto.HoursPerWeek.HasValue)
+                course.HoursPerWeek = (int)dto.HoursPerWeek;
+                if(dto.DoctorId.HasValue)
                 course.DoctorId = dto.DoctorId;
+                if(dto.PrerequisiteCourseId.HasValue)
                 course.PrerequisiteCourseId = dto.PrerequisiteCourseId;
-                course.MaxStudents = dto.MaxStudents;
-                course.IsActive = dto.IsActive;
+                if(dto.MaxStudents.HasValue)
+                course.MaxStudents = (int)dto.MaxStudents;
+                if(dto.IsActive.HasValue)
+                course.IsActive = (bool)dto.IsActive;
 
                 await context.SaveChangesAsync();
                 return true;
@@ -125,6 +132,23 @@ namespace University.Services
             catch (System.Exception ex)
             {
                 logger.LogWarning(ex, "fail to create course material with doctorId {id}", doctorId);
+                throw;
+            }
+        }
+        public async Task<bool?> DeleteCourseMaterialAsync(int materialId)
+        {
+            try
+            {
+                var material =  await context.CourseMaterials
+                .FirstOrDefaultAsync(m=>m.Id == materialId)
+                ?? throw new Exception("Material not found");
+                context.CourseMaterials.Remove(material);
+                await context.SaveChangesAsync();
+                return true;
+            }
+            catch (System.Exception)
+            {
+                logger.LogWarning("fail to delete material {materialId}",materialId);
                 throw;
             }
         }
@@ -230,7 +254,8 @@ namespace University.Services
                 {
                     throw new Exception("you are not doctor");
                 }
-                var courses = await context.Courses.Where(c => c.DoctorId == doctorId)
+                var courses = await context.Courses
+                .Where(c => c.DoctorId == doctorId)
                 .ToListAsync();
                 memoryCache.Set(DOCTOR_COURSES_CACHE_KEY_PREFIX + doctorId, courses);
                 return courses;
@@ -266,6 +291,7 @@ namespace University.Services
                 .OrderBy(c => c.UploadedAt)
                 .Select(c => new CourseMaterialDto
                 {
+                    Id = c.Id,
                     Title = c.Title,
                     Description = c.Description,
                     CourseId = c.CourseId,
@@ -294,7 +320,7 @@ namespace University.Services
                 if (!await context.Courses
                 .AnyAsync(e => e.Id == courseId))
                 {
-                    throw new Exception("course not found");
+                    return [];
                 }
 
                 return await context.CourseMaterials
@@ -319,6 +345,37 @@ namespace University.Services
             }
         }
 
+        public async Task<IEnumerable<CourseMaterialDto?>> AllDoctorCoursesMaterialsAsync(int doctorId)
+        {
+            try
+            {
+                var doctor = await context.Doctors
+                .FirstOrDefaultAsync(d=>d.Id == doctorId)
+                ?? throw new Exception("doctor not found");
+
+                var materials = await context.CourseMaterials
+                .Where(m => m.DoctorId == doctor.Id)
+                .OrderBy(m=> m.StartDate)
+                .Select(c=>new CourseMaterialDto
+                {
+                    Id= c.Id,
+                    Title = c.Title,
+                    Description = c.Description,
+                    CourseId = c.CourseId,
+                    DoctorId = c.DoctorId,
+                    MaterialType = c.MaterialType,
+                    FileUrl = c.FileUrl,
+                    UploadedAt = c.UploadedAt,
+                    Downloads = c.Downloads
+                }).ToListAsync();
+                return materials;
+            }
+            catch (System.Exception)
+            {
+                
+                throw;
+            }
+        }
         public async Task<IEnumerable<CourseDto>> GetStudentAvilabeCourse(int studentId)
         {
             try
@@ -389,7 +446,5 @@ namespace University.Services
                 throw;
             }
         }
-    
-    
     }
 }

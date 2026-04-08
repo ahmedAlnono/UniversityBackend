@@ -36,4 +36,12 @@ namespace University.DTOs
         public required int DepartmentId {get;set;}
         public required bool IsActive {get;set;}
     }
+
+    public class ProgramModelDto
+    {
+        public int Id {get;set;}
+        public string? Name{get;set;}
+        public int DepartmentId {get;set;}
+        public string? DegreeType {get;set;}
+    }
 }

@@ -7,11 +7,14 @@ namespace University.Controllers
 {
     [ApiController]
     [Route("[controller]")]
-    public class DepartmentsController(IDepartmentService departmentService, ILogger<DepartmentsController> logger) : ControllerBase
+    public class DepartmentsController(
+        IDepartmentService departmentService,
+        ILogger<DepartmentsController> logger
+        ) : ControllerBase
     {
 
         [Authorize(Roles = "Admin")]
-        [HttpPost("")]
+        [HttpPost()]
         public async Task<IActionResult> CreateDepartment([FromBody] CreateDepartmentDto dto)
         {
             try
@@ -27,7 +30,7 @@ namespace University.Controllers
         }
 
         [Authorize(Roles = "Doctor,Admin")]
-        [HttpPut("department")]
+        [HttpPut()]
         public async Task<IActionResult> UpdateDepartment([FromBody] UpdateDepartmentDto dto)
         {
             try

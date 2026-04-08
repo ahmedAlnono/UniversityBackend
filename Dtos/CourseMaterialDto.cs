@@ -20,7 +20,7 @@ namespace University.DTOs
     public class CreateCourseMaterialDto
     {
         [Required]
-        [Length(3,20)]
+        [Length(3,50)]
         public required string Title { get; set; }
         [Required]
         public required string Description { get; set; }
@@ -30,7 +30,7 @@ namespace University.DTOs
         [Required]
         public required string MaterialType { get; set; }
         [Required]
-        [Url]
+        // [Url]
         public required string FileUrl { get; set; }
         [Required]
         public required DateTime StartDate{get;set;}

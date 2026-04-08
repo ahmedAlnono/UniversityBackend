@@ -38,7 +38,7 @@ namespace University.Controllers
         }
 
         [Authorize(Roles = "Doctor")]
-        [HttpPut("exam")]
+        [HttpPut("")]
         public async Task<IActionResult> UpdateExam([FromBody] UpdateExamDto dto)
         {
             try
@@ -116,16 +116,7 @@ namespace University.Controllers
         {
             try
             {
-                // var claims = User.Claims.Select(c => new
-                // {
-                //     Type = c.Type,
-                //     Value = c.Value,
-                //     ValueType = c.ValueType
-                // });
-                // var doctorId = claims.ToList()[0].Value;
-
-                var result = await examService.GetExamsByDoctorIdAsync(GetIdRole(User));
-                return Ok(new { Success = true, Data = result });
+                return Ok(await examService.GetExamsByDoctorIdAsync(GetIdRole(User)));
             }
             catch (Exception ex)
             {

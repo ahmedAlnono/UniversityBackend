@@ -7,5 +7,7 @@ namespace University.Services.Interfaces
     {
         public Task<int?> CreateProgramModelAsync(CreateProgramModel dto);
         public Task<IEnumerable<ProgramModel>> GetAllProgramesAsync(int adminId);
+        public Task<IEnumerable<ProgramModelDto>?> GetHeadPrograms(int headId);
+
     }
 }

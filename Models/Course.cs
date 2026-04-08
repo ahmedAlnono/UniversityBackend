@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace University.Models
 {
@@ -42,7 +43,9 @@ namespace University.Models
         public virtual Department? Department { get; set; }
         public virtual ProgramModel? Program { get; set; }
         public virtual Doctor? Doctor { get; set; }
+        [JsonIgnore]
         public virtual Course? PrerequisiteCourse { get; set; }
+        [JsonIgnore]
         public virtual ICollection<Course>? DependentCourses { get; set; }
         public virtual ICollection<Enrollment>? Enrollments { get; set; }
         public virtual ICollection<Assignment>? Assignments { get; set; }

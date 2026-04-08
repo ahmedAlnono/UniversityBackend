@@ -14,7 +14,9 @@ namespace University.Services
     ) : IProgramModelService
     {
         private const string PROGRAMS_CACHE_KEY = "all_programs";
-        private const string PROGRAMS_CACHE_KEY_PREFIX = "program_";
+        private const string PROGRAM_CACHE_KEY_PREFIX = "program_";
+        private const string HEAD_PROGRAMS_CACHE_KEY_PREFIX = "head_program_";
+
         private const int CACHE_DURATION_MINUTES = 30;
 
         public async Task<int?> CreateProgramModelAsync(CreateProgramModel dto)
@@ -112,7 +114,7 @@ namespace University.Services
                 {
                     throw new Exception("you are not admin");
                 }
-                string cacheKey = $"{PROGRAMS_CACHE_KEY_PREFIX}{programId}";
+                string cacheKey = $"{PROGRAM_CACHE_KEY_PREFIX}{programId}";
                 if (memoryCache.TryGetValue(cacheKey, out ProgramModel? cacheProgram)) { }
                 {
                     logger.LogInformation("get program {id} from cache", programId);
@@ -128,6 +130,43 @@ namespace University.Services
             catch (System.Exception)
             {
                 logger.LogWarning("fail to get program {id} from memory", programId);
+                throw;
+            }
+        }
+
+
+        public async Task<IEnumerable<ProgramModelDto>?> GetHeadPrograms(int headId)
+        {
+            try
+            {
+                var doctor = await context.Doctors
+                .AsNoTracking()
+                .FirstOrDefaultAsync(d => d.Id == headId && d.IsHeadOfDepartment)
+                ?? throw new Exception("doctor is not head of department");
+                string cacheKey = $"{HEAD_PROGRAMS_CACHE_KEY_PREFIX}{doctor.DepartmentId}";
+                if (memoryCache.TryGetValue(cacheKey, out IEnumerable<ProgramModelDto>? cached))
+                {
+                    if(cached is not null)
+                    {
+                    logger.LogInformation("try get head programs from cache");
+                        return cached;
+                    }
+                }
+                var programs = await context.Programms
+                .Where(p => p.DepartmentId == doctor.DepartmentId)
+                .Select(p => new ProgramModelDto
+                {
+                    Id = p.Id,
+                    Name = p.Name,
+                    DegreeType = p.DegreeType,
+                    DepartmentId = p.DepartmentId
+                }).ToListAsync();
+                memoryCache.Set(cacheKey, programs);
+                return programs;
+            }
+            catch (System.Exception)
+            {
+                logger.LogWarning("head with id {headId} cann't get programs", headId);
                 throw;
             }
         }

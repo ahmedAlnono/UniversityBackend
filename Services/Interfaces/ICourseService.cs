@@ -12,6 +12,9 @@ namespace University.Services.Interfaces
         public Task<bool?> AdminStartNewSeason(int DepartmentId, int adminId);
         public Task<IEnumerable<Course>?> GetDoctorCoursesAsync(int doctorId);
         public Task<IEnumerable<CourseMaterialDto?>> DoctorCourseMaterialsAsync(int doctorId, int courseId);
+        public Task<IEnumerable<CourseMaterialDto?>> AllDoctorCoursesMaterialsAsync(int doctorId);
+        public Task<bool?> DeleteCourseMaterialAsync(int materialId);
+
         public Task<IEnumerable<CourseMaterialDto?>> StudentCourseMaterialsAsync(int studentId, int enrollmentId);
         public Task<IEnumerable<CourseDto>> GetStudentAvilabeCourseInCurrentSemester(int studentId);
         public Task<IEnumerable<CourseDto>> GetStudentAvilabeCourse(int studentId);

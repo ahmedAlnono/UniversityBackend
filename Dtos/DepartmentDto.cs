@@ -47,8 +47,8 @@ namespace University.DTOs
         public required string Description { get; set; }
         // [Required]
         // public required int HeadOfDepartmentId { get; set; }
-        [Required]
-        public required int FacultyId { get; set; }
+        // [Required]
+        // public required int FacultyId { get; set; }
     }
     public class UpdateHeadOfDepartment
     {

@@ -35,13 +35,12 @@ namespace University.Controllers
             }
         }
         [Authorize(Roles = "Doctor,Admin")]
-        [HttpPut("course")]
+        [HttpPut("")]
         public async Task<IActionResult> UpdateCourse([FromBody] UpdateCourseDto dto)
         {
             try
             {
-                var result = await courseService.UpdateCourseAsync(dto);
-                return Ok(new { Success = result });
+                return Ok(await courseService.UpdateCourseAsync(dto));
             }
             catch (System.Exception)
             {
@@ -53,19 +52,11 @@ namespace University.Controllers
 
         [Authorize(Roles = "Doctor")]
         [HttpPost("course-material")]
-        public async Task<IActionResult> AddCourseMaterial([FromBody] CreateCourseMaterialDto dto)
+        public async Task<IActionResult> AddCourseMaterial(CreateCourseMaterialDto dto)
         {
             try
             {
-                var claims = User.Claims.Select(c => new
-                {
-                    Type = c.Type,
-                    Value = c.Value,
-                    ValueType = c.ValueType
-                });
-                var doctorId = claims.ToList()[0].Value;
-                var result = await courseService.CreateCourseMaterialAsync(dto, int.Parse(doctorId));
-                return Ok(new { MaterialId = result });
+                return Ok(await courseService.CreateCourseMaterialAsync(dto, GetIdRole(User)));
             }
             catch (System.Exception)
             {
@@ -126,6 +117,37 @@ namespace University.Controllers
                 throw;
             }
         }
+        
+        [Authorize(Roles = "Doctor")]
+        [HttpGet("materials/doctor")]
+        public async Task<ActionResult> GetAllDoctorCoursesMaterials()
+        {
+            try
+            {
+                return Ok(await courseService.AllDoctorCoursesMaterialsAsync(GetIdRole(User)));
+            }
+            catch (System.Exception)
+            {
+                logger.LogWarning("Cann't get course materials for doctor");
+                throw;
+            }
+        }
+
+       [Authorize(Roles ="Doctor")]
+       [HttpDelete("material/{id}")]
+       public async Task<ActionResult> DeleteMaterial(int id)
+        {
+            try
+            {
+                return Ok(await courseService.DeleteCourseMaterialAsync(id));
+            }
+            catch (System.Exception)
+            {
+                logger.LogWarning("fail to delete material with id {id}",id);
+                throw;
+            }
+        }
+
         [Authorize(Roles = "Doctor")]
         [HttpGet("materials/student/{id}")]
         public async Task<ActionResult> GetStudentCourseMaterials(int id)
@@ -138,7 +160,7 @@ namespace University.Controllers
             catch (System.Exception)
             {
                 logger.LogWarning("Fail to get doctor materials");
-                throw;
+                return BadRequest("fail to get doctor materials");
             }
         }
 

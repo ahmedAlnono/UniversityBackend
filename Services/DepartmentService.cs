@@ -94,11 +94,6 @@ namespace University.Services
                     hasChanges = true;
                 }
 
-                if (dto.FacultyId != 0 && department.FacultyId != dto.FacultyId)
-                {
-                    department.FacultyId = dto.FacultyId;
-                    hasChanges = true;
-                }
                 if (hasChanges)
                 {
                     department.UpdatedAt = DateTime.UtcNow;

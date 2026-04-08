@@ -51,15 +51,7 @@ namespace University.Controllers
         {
             try
             {
-                var claims = User.Claims.Select(c => new
-                {
-                    Type = c.Type,
-                    Value = c.Value,
-                    ValueType = c.ValueType
-                });
-                var studentId = claims.ToList()[0].Value;
-                var result = await enrollmentService.GetEnrollmentsByStudentIdAsync(int.Parse(studentId));
-                return Ok(new { Success = true, Data = result });
+                return Ok(await enrollmentService.GetEnrollmentsByStudentIdAsync(GetIdRole(User)));
             }
             catch (Exception ex)
             {

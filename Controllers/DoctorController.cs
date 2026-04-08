@@ -10,6 +10,7 @@ namespace University.Controllers
     [Route("[controller]")]
     public class DoctorController(
         IDoctorService doctorService,
+        IProgramModelService programModelService,
         ILogger<DoctorController> logger
     ) : ControllerBase
     {
@@ -38,6 +39,21 @@ namespace University.Controllers
             catch (System.Exception)
             {
                 logger.LogWarning("fail to get docto dashboard statistics");
+                throw;
+            }
+        }
+
+        [Authorize(Roles = "Doctor")]
+        [HttpGet("programs")]
+        public async Task<ActionResult> GetPrograms()
+        {
+            try
+            {
+                return Ok(await programModelService.GetHeadPrograms(GetIdRole(User)));
+            }
+            catch (System.Exception)
+            {
+                return BadRequest("cann't get programs");
                 throw;
             }
         }

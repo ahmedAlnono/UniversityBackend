@@ -42,14 +42,14 @@ namespace University.DTOs
     public class UpdateCourseDto
     {
         public required int CourseId { get; set; }
-        public required string Title { get; set; }
-        public required string Description { get; set; }
-        public required int Credits { get; set; }
-        public required int HoursPerWeek { get; set; }
-        public required int DoctorId { get; set; }
-        public required int PrerequisiteCourseId { get; set; }
-        public required int MaxStudents { get; set; }
-        public required bool IsActive { get; set; }
+        public string? Title { get; set; }
+        public string? Description { get; set; }
+        public int? Credits { get; set; }
+        public int? HoursPerWeek { get; set; }
+        public int? DoctorId { get; set; }
+        public int? PrerequisiteCourseId { get; set; }
+        public int? MaxStudents { get; set; }
+        public bool? IsActive { get; set; }
     }
 
     public class CourseDetailDto : CourseDto
