@@ -1,6 +1,6 @@
 using University.Models;
 
-namespace University.Services.Interfaces
+namespace University.Interfaces
 {
     public interface ITokenService
     {

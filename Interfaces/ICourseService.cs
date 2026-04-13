@@ -1,7 +1,7 @@
 using University.DTOs;
 using University.Models;
 
-namespace University.Services.Interfaces
+namespace University.Interfaces
 {
     public interface ICourseService
     {
@@ -18,6 +18,7 @@ namespace University.Services.Interfaces
         public Task<IEnumerable<CourseMaterialDto?>> StudentCourseMaterialsAsync(int studentId, int enrollmentId);
         public Task<IEnumerable<CourseDto>> GetStudentAvilabeCourseInCurrentSemester(int studentId);
         public Task<IEnumerable<CourseDto>> GetStudentAvilabeCourse(int studentId);
+        public Task<CourseStudentDetailDto> GetCourseDetailsForStudentAsync(int courseId, int studentId);
 
 
         // Task<CourseDto> GetCourseByIdAsync(int courseId);

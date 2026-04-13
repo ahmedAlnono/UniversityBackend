@@ -2,7 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using University.DTOs;
-using University.Services.Interfaces;
+using University.Interfaces;
 
 namespace University.Controllers
 {
@@ -83,6 +83,21 @@ namespace University.Controllers
             catch (System.Exception)
             {
                 return BadRequest("cann't get student courses");
+                throw;
+            }
+        }
+
+        [Authorize(Roles ="Student")]
+        [HttpGet("student/{courseId}")]
+        public async Task<ActionResult> GetStudentCourseDetails(int courseId)
+        {
+            try
+            {
+                return Ok(await courseService.GetCourseDetailsForStudentAsync(courseId, GetIdRole(User)));
+            }
+            catch (System.Exception)
+            {
+                return BadRequest("course not get");
                 throw;
             }
         }

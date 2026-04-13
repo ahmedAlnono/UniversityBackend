@@ -2,7 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using University.DTOs;
-using University.Services.Interfaces;
+using University.Interfaces;
 
 namespace University.Controllers
 {
@@ -147,13 +147,6 @@ namespace University.Controllers
         {
             try
             {
-                // var claims = User.Claims.Select(c => new
-                // {
-                //     Type = c.Type,
-                //     Value = c.Value,
-                //     ValueType = c.ValueType
-                // });
-                // var doctorId = claims.ToList()[0].Value;
                 return Ok(await examService.GetStudentUpcomingExamsAsync(GetIdRole(User)));
             }
             catch (Exception ex)
@@ -290,11 +283,7 @@ namespace University.Controllers
             try
             {
                 var result = await examService.GetQuestionByIdAsync(questionId);
-                if (result == null)
-                {
-                    return NotFound(new { Message = "Question not found" });
-                }
-                return Ok(new { Success = true, Data = result });
+                return Ok(result);
             }
             catch (Exception ex)
             {

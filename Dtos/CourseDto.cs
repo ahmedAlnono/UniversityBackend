@@ -116,6 +116,17 @@ namespace University.DTOs
         public double PassRate { get; set; }
         public Dictionary<string, int> GradeDistribution { get; set; } = new();
     }
+    public class StudentCourseStatisticsDto
+    {
+        public int TotalEnrolledStudents { get; set; }
+        public int AvailableSeats { get; set; }
+        public double AverageGrade { get; set; }
+        public double PassRate { get; set; }
+        public Dictionary<string, int> GradeDistribution { get; set; } = new();
+        public double AverageAttendance { get; set; }
+        public int TotalMaterials { get; set; }
+        public int TotalResources { get; set; }
+    }
 
     public class UpdateGradeDto
     {
@@ -127,6 +138,157 @@ namespace University.DTOs
     {
         public DateTime LastEnrollmentDate { get; set; } = DateTime.UtcNow.AddMonths(6);
 
+    }
+
+    public class CourseStudentDetailDto
+    {
+        // Basic Course Information
+        public int CourseId { get; set; }
+        public string CourseTitle { get; set; } = string.Empty;
+        public string CourseCode { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public int Credits { get; set; }
+        public int HoursPerWeek { get; set; }
+
+        // Instructor Information
+        public InstructorInfoDto Instructor { get; set; } = new();
+
+        // Department and Program
+        public string DepartmentName { get; set; } = string.Empty;
+        public string ProgramName { get; set; } = string.Empty;
+
+        // Schedule Information
+        public List<ScheduleDto> Schedule { get; set; } = new();
+
+        // Student's Progress in this Course
+        public StudentCourseProgressDto Progress { get; set; } = new();
+
+        // Course Materials
+        public List<CourseMaterialDto> Materials { get; set; } = new();
+
+        // Assignments
+        public List<AssignmentSummaryDto> Assignments { get; set; } = new();
+
+        // Exams
+        public List<ExamSummaryDto> Exams { get; set; } = new();
+
+        // Statistics
+        public StudentCourseStatisticsDto Statistics { get; set; } = new();
+
+        // Enrollment Status
+        public EnrollmentStatusDto EnrollmentStatus { get; set; } = new();
+
+        // Prerequisites
+        public PrerequisiteDto Prerequisite { get; set; } = new();
+
+        // Resources
+        public List<ResourceDto> Resources { get; set; } = new();
+    }
+
+    public class InstructorInfoDto
+    {
+        public int Id { get; set; }
+        public string FullName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Office { get; set; } = string.Empty;
+        public string OfficeHours { get; set; } = string.Empty;
+        public string Qualification { get; set; } = string.Empty;
+    }
+
+    public class StudentCourseProgressDto
+    {
+        public string EnrollmentStatus { get; set; } = string.Empty;
+        public DateTime EnrollmentDate { get; set; }
+        public double CurrentGrade { get; set; }
+        public string LetterGrade { get; set; } = string.Empty;
+        public int AttendancePercentage { get; set; }
+
+        // Assignment Progress
+        public int TotalAssignments { get; set; }
+        public int SubmittedAssignments { get; set; }
+        public int GradedAssignments { get; set; }
+        public double AssignmentsAverage { get; set; }
+
+        // Exam Progress
+        public int TotalExams { get; set; }
+        public int CompletedExams { get; set; }
+        public int UpcomingExams { get; set; }
+        public double ExamsAverage { get; set; }
+
+        // Overall Progress
+        public double OverallProgress { get; set; }
+        public double PredictedFinalGrade { get; set; }
+
+        // Time Tracking
+        public DateTime? LastActivity { get; set; }
+        public int TotalHoursSpent { get; set; }
+    }
+
+    public class AssignmentSummaryDto
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public DateTime DueDate { get; set; }
+        public int TotalMarks { get; set; }
+        public string AssignmentType { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty; // Not Submitted, Submitted, Graded, Late
+        public double? ObtainedMarks { get; set; }
+        public string? Feedback { get; set; }
+        public DateTime? SubmissionDate { get; set; }
+        public bool IsLate { get; set; }
+        public int DaysRemaining { get; set; }
+    }
+
+    public class ExamSummaryDto
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public DateTime ExamDate { get; set; }
+        public TimeSpan StartTime { get; set; }
+        public TimeSpan EndTime { get; set; }
+        public string Location { get; set; } = string.Empty;
+        public int TotalMarks { get; set; }
+        public int PassingMarks { get; set; }
+        public string ExamType { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public double? ObtainedMarks { get; set; }
+        public double? Percentage { get; set; }
+        public string? Grade { get; set; }
+        public bool IsCompleted { get; set; }
+        public int DaysRemaining { get; set; }
+    }
+
+    public class EnrollmentStatusDto
+    {
+        public int Id {get;set;}
+        public bool IsEnrolled { get; set; }
+        public bool IsCompleted { get; set; }
+        public bool IsWaitlisted { get; set; }
+        public int? WaitlistPosition { get; set; }
+        public bool CanEnroll { get; set; }
+        public string? EnrollmentMessage { get; set; }
+        public string? PrerequisiteRequirement { get; set; }
+    }
+
+    public class PrerequisiteDto
+    {
+        public int CourseId { get; set; }
+        public string CourseCode { get; set; } = string.Empty;
+        public string CourseTitle { get; set; } = string.Empty;
+        public bool IsCompleted { get; set; }
+        public double? CompletedGrade { get; set; }
+        public string Status { get; set; } = string.Empty;
+    }
+
+    public class ResourceDto
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Type { get; set; } = string.Empty; // Link, Book, Video, Document
+        public string Url { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
     }
 
 }

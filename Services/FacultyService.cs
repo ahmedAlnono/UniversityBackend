@@ -3,7 +3,7 @@ using Microsoft.Extensions.Caching.Memory;
 using University.Data;
 using University.DTOs;
 using University.Models;
-using University.Services.Interfaces;
+using University.Interfaces;
 
 namespace University.Services
 {

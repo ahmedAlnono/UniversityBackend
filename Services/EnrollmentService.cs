@@ -3,7 +3,7 @@ using Microsoft.Extensions.Caching.Memory;
 using University.Data;
 using University.DTOs;
 using University.Models;
-using University.Services.Interfaces;
+using University.Interfaces;
 
 namespace University.Services
 {
@@ -319,6 +319,11 @@ namespace University.Services
                 if (userRole == "Student" && enrollment.StudentId != userId)
                 {
                     throw new UnauthorizedAccessException("You can only drop your own enrollments");
+                }
+                if(enrollment.Status == "Dropped")
+                {
+                    logger.LogWarning("try to drop dropped enrollment");
+                    return false;
                 }
                 // Update status instead of deleting (soft delete)
                 enrollment.Status = "Dropped";

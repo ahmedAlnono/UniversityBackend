@@ -6,7 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Serilog;
 using University.Data;
-using University.Services.Interfaces;
+using University.Interfaces;
 using University.Services;
 using University.Services.Cache;
 using University.Helpers;

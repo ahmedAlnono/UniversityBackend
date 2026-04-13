@@ -1,7 +1,7 @@
 using University.DTOs;
 using University.Models;
 
-namespace University.Services.Interfaces
+namespace University.Interfaces
 {
     public interface IProgramModelService
     {

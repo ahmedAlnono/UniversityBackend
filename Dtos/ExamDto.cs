@@ -1,3 +1,5 @@
+using University.Models;
+
 namespace University.DTOs
 {
     public class ExamDto : BaseDto
@@ -155,6 +157,7 @@ namespace University.DTOs
         public int QuestionCount { get; set; }
         // public bool IsPublished { get; set; }
         public string? Status { get; set; }
+        public IEnumerable<ExamQuestion>? Questions {get;set;}
     }
 
     public class BulkImportQuestionsDto

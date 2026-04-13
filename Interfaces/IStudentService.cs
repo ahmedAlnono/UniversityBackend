@@ -1,6 +1,6 @@
 using University.DTOs;
 
-namespace University.Services.Interfaces
+namespace University.Interfaces
 {
     public interface IStudentService
     {

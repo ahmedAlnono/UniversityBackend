@@ -10,6 +10,8 @@ namespace University.Models
 
         [Required]
         public int CourseId { get; set; }
+        public string? CourseName { get; set; }
+        public string? CourseCode { get; set; }
 
         public required string DayOfWeek { get; set; }
 
@@ -24,6 +26,6 @@ namespace University.Models
         public required string ScheduleType { get; set; } // Lecture, Lab, Tutorial
 
         // Navigation properties
-        public virtual required Course Course { get; set; }
+        public virtual Course? Course { get; set; }
     }
 }

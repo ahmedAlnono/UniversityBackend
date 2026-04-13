@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using University.Data;
 using University.DTOs;
 using University.Models;
-using University.Services.Interfaces;
+using University.Interfaces;
 
 namespace University.Services
 {
@@ -115,5 +115,40 @@ namespace University.Services
                 throw;
             }
         }
+    
+        public async Task<bool?> CreateScheduleAsync(CreateScheduleDto dto, int headId)
+        {
+            try
+            {
+                if(!await context.Doctors
+                .AnyAsync(d=>d.Id == headId&&d.IsHeadOfDepartment))
+                    throw new Exception("you are not allowd to creat schedule");
+                var course = await context.Courses
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c=>c.Id == dto.CourseId)
+                ?? throw new KeyNotFoundException("course not found");
+                var schedule = new Schedule
+                {
+                    CourseId = dto.CourseId,
+                    CourseCode = course.Code,
+                    CourseName = course.Title,
+                    DayOfWeek = dto.DayOfWeek,
+                    StartTime = dto.StartTime,
+                    EndTime = dto.EndTime,
+                    RoomNumber = dto.RoomNumber,
+                    Building = dto.Building,
+                    ScheduleType = dto.ScheduleType ?? "Lecture,"
+                };
+                await context.Schedules.AddAsync(schedule);
+                await context.SaveChangesAsync();
+                return true;
+            }
+            catch (System.Exception)
+            {
+                return false;
+                throw;
+            }
+        }
+    
     }
 }

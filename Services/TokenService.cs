@@ -3,7 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using University.Models;
-using University.Services.Interfaces;
+using University.Interfaces;
 
 namespace University.Services
 {

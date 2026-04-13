@@ -2,7 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using University.DTOs;
-using University.Services.Interfaces;
+using University.Interfaces;
 
 namespace University.Controllers
 {
@@ -79,7 +79,7 @@ namespace University.Controllers
         }
 
         [Authorize(Roles = "Admin,Doctor,Student")]
-        [HttpGet("{id}/details")]
+        [HttpGet("details")]
         public async Task<IActionResult> GetStudentDetails(int id)
         {
             try
@@ -87,12 +87,7 @@ namespace University.Controllers
                 var currentUserId = GetIdRole(User);
                 var currentRole = GetUserRole(User);
 
-                // Students can only view their own details
-                if (currentRole == "Student" && currentUserId != id)
-                {
-                    return Forbid("You can only view your own details");
-                }
-                return Ok(await studentService.GetStudentDetailsAsync(id));
+                return Ok(await studentService.GetStudentDetailsAsync(currentUserId));
             }
             catch (KeyNotFoundException ex)
             {
@@ -115,12 +110,7 @@ namespace University.Controllers
 
                 var result = await studentService.UpdateStudentAsync(id, dto, currentUserId, currentRole);
 
-                return Ok(new
-                {
-                    Success = true,
-                    Message = "Student updated successfully",
-                    Data = result
-                });
+                return Ok(result);
             }
             catch (KeyNotFoundException ex)
             {
@@ -236,7 +226,7 @@ namespace University.Controllers
         }
 
         [Authorize(Roles = "Admin,Doctor,Student")]
-        [HttpGet("{id}/statistics")]
+        [HttpGet("statistics")]
         public async Task<IActionResult> GetStudentStatistics(int id)
         {
             try
@@ -244,15 +234,9 @@ namespace University.Controllers
                 var currentUserId = GetIdRole(User);
                 var currentRole = GetUserRole(User);
 
-                // Students can only view their own statistics
-                if (currentRole == "Student" && currentUserId != id)
-                {
-                    return Forbid("You can only view your own statistics");
-                }
+                var result = await studentService.GetStudentStatisticsAsync(currentUserId);
 
-                var result = await studentService.GetStudentStatisticsAsync(id);
-
-                return Ok(new { Success = true, Data = result });
+                return Ok(result);
             }
             catch (KeyNotFoundException ex)
             {

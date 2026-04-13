@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using University.DTOs;
 using University.Models;
-using University.Services.Interfaces;
+using University.Interfaces;
 
 namespace University.Controllers
 {

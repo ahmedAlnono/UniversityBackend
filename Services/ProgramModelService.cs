@@ -3,7 +3,7 @@ using Microsoft.Extensions.Caching.Memory;
 using University.Data;
 using University.DTOs;
 using University.Models;
-using University.Services.Interfaces;
+using University.Interfaces;
 
 namespace University.Services
 {
@@ -146,9 +146,9 @@ namespace University.Services
                 string cacheKey = $"{HEAD_PROGRAMS_CACHE_KEY_PREFIX}{doctor.DepartmentId}";
                 if (memoryCache.TryGetValue(cacheKey, out IEnumerable<ProgramModelDto>? cached))
                 {
-                    if(cached is not null)
+                    if (cached is not null)
                     {
-                    logger.LogInformation("try get head programs from cache");
+                        logger.LogInformation("try get head programs from cache");
                         return cached;
                     }
                 }
@@ -167,6 +167,53 @@ namespace University.Services
             catch (System.Exception)
             {
                 logger.LogWarning("head with id {headId} cann't get programs", headId);
+                throw;
+            }
+        }
+
+        public async Task<IEnumerable<ScheduleDto>?> GetProgramSchedulesAsync(int programId, int headId)
+        {
+            try
+            {
+                if (!await context.Doctors.AnyAsync(d => d.Id == headId))
+                    throw new Exception("not allowed");
+                var program = await context.Programms
+                .FirstOrDefaultAsync(p => p.Id == programId)
+                ?? throw new Exception("program not found");
+
+                var courses = await context.Courses
+                .Where(c => c.ProgramId == programId)
+                .Select(c => new
+                {
+                    CourseId = c.Id,
+                }).ToListAsync();
+                List<ScheduleDto> schedules = [];
+                for (int i = 0; i < courses.Count; i++)
+                {
+                    var schedulesList = await context.Schedules
+                    .Where(s => s.CourseId == courses[i].CourseId)
+                    .Select(s => new ScheduleDto
+                    {
+                        CourseId = courses[i].CourseId,
+                        CourseName = s.CourseName,
+                        CourseCode = s.CourseCode,
+                        Building = s.Building,
+                        DayOfWeek = s.DayOfWeek,
+                        StartTime = s.StartTime,
+                        EndTime = s.EndTime,
+                        RoomNumber = s.RoomNumber,
+                        ScheduleType = s.ScheduleType
+                    }).ToListAsync();
+                    for (int j = 0; j < schedulesList.Count; j++)
+                    {
+                        schedules.Add(schedulesList[i]);
+                    }
+                }
+                return schedules;
+            }
+            catch (System.Exception)
+            {
+
                 throw;
             }
         }

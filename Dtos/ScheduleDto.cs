@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace University.DTOs
 {
     public class ScheduleDto : BaseDto
@@ -15,13 +17,20 @@ namespace University.DTOs
 
     public class CreateScheduleDto
     {
+        [Required]
         public int CourseId { get; set; }
-        public string? DayOfWeek { get; set; }
+        [Required]
+        public required string DayOfWeek { get; set; }
+        [Required]
         public TimeSpan StartTime { get; set; }
+        [Required]
         public TimeSpan EndTime { get; set; }
-        public string? RoomNumber { get; set; }
-        public string? Building { get; set; }
-        public string? ScheduleType { get; set; }
+        [Required]
+        public required string RoomNumber { get; set; }
+        [Required]
+        public required string Building { get; set; }
+        [Required]
+        public string? ScheduleType { get; set; } = "Lecture";
     }
 
     public class AttendanceDto : BaseDto

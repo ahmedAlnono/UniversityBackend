@@ -5,7 +5,8 @@ using University.Data;
 using University.DTOs;
 using University.Helpers;
 using University.Models;
-using University.Services.Interfaces;
+using University.Interfaces;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace University.Services
 {
@@ -304,7 +305,7 @@ namespace University.Services
 
                     student.DepartmentId = dto.DepartmentId;
                 }
-                    student.CurrentSemester = dto.CurrentSemester?? 1;
+                student.CurrentSemester = dto.CurrentSemester ?? 1;
 
                 if (dto.IsActive.HasValue)
                     student.IsActive = dto.IsActive.Value;
@@ -914,6 +915,32 @@ namespace University.Services
         //         throw;
         //     }
         // }
+
+
+        // ==================== Get Schedule ======================
+        public async Task<IEnumerable<ScheduleDto>?> GetStudentSchedulesAsync(int studentId)
+        {
+            var schedules = await (
+                from enrollment in context.Enrollments
+                where enrollment.StudentId == studentId && enrollment.IsActive
+                join schedule in context.Schedules on enrollment.CourseId equals schedule.CourseId
+                join course in context.Courses on enrollment.CourseId equals course.Id
+                select new ScheduleDto
+                {
+                    CourseId = schedule.CourseId,
+                    CourseName = course.Title,
+                    CourseCode = course.Code,
+                    Building = schedule.Building,
+                    DayOfWeek = schedule.DayOfWeek,
+                    StartTime = schedule.StartTime,
+                    EndTime = schedule.EndTime,
+                    RoomNumber = schedule.RoomNumber,
+                    ScheduleType = schedule.ScheduleType
+                })
+                .ToListAsync();
+
+            return schedules;
+        }
 
         // ==================== HELPER METHODS ====================
 

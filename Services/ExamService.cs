@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using University.Data;
 using University.DTOs;
 using University.Models;
-using University.Services.Interfaces;
+using University.Interfaces;
 
 namespace University.Services
 {
@@ -258,6 +258,7 @@ namespace University.Services
             {
                 var exams = await context.Exams
                     .Include(e => e.Course)
+                    .Include(e => e.ExamQuestions)
                     .Where(e => e.DoctorId == doctorId && e.Course != null)
                     .OrderByDescending(e => e.ExamDate)
                     .Select(e => new ExamListResponseDto
@@ -269,6 +270,7 @@ namespace University.Services
                         ExamType = e.ExamType,
                         TotalMarks = e.TotalMarks,
                         QuestionCount = e.ExamQuestions != null ? e.ExamQuestions.Count : 0,
+                        Questions = e.ExamQuestions,
                         Status = e.Status
                     })
                     .ToListAsync();
@@ -287,19 +289,19 @@ namespace University.Services
             try
             {
                 var exams = await context.Exams
+                    .Include(e => e.ExamQuestions)
                     .Where(e => e.CourseId == courseId)
                     .OrderByDescending(e => e.ExamDate)
                     .Select(e => new ExamListResponseDto
                     {
                         Id = e.Id,
                         Title = e.Title,
-                        // CourseName = e.Course.Title,
                         CourseName = e.Course != null ? e.Course.Title : "no course",
                         ExamDate = e.ExamDate,
                         ExamType = e.ExamType,
                         TotalMarks = e.TotalMarks,
-                        // QuestionCount = e.ExamQuestions.Count,
                         QuestionCount = e.ExamQuestions != null ? e.ExamQuestions.Count : 0,
+                        Questions = e.ExamQuestions,
                         Status = e.Status
                     })
                     .ToListAsync();
@@ -501,9 +503,9 @@ namespace University.Services
             try
             {
                 var student = await context.Students
-                .Include(s=>s.Enrollments)
-                .FirstOrDefaultAsync(s=>
-                s.Id == studentId) 
+                .Include(s => s.Enrollments)
+                .FirstOrDefaultAsync(s =>
+                s.Id == studentId)
                 ?? throw new Exception("student not found");
                 if (student.Enrollments is null)
                 {
@@ -511,26 +513,26 @@ namespace University.Services
                 }
                 var enrollments = student.Enrollments;
                 List<ExamListResponseDto> exams = [];
-                for(int i = 0; i< enrollments.Count; i++)
+                for (int i = 0; i < enrollments.Count; i++)
                 {
-                exams = await context.Exams
-                    .Include(e => e.Course)
-                    .Where(e => e.ExamDate >= DateTime.UtcNow.Date &&
-                                e.Status == "Scheduled")
-                    .OrderBy(e => e.ExamDate)
-                    .ThenBy(e => e.StartTime)
-                    .Select(e => new ExamListResponseDto
-                    {
-                        Id = e.Id,
-                        Title = e.Title,
-                        CourseName = e.Course != null ? e.Course.Title : "no course",
-                        ExamDate = e.ExamDate,
-                        ExamType = e.ExamType,
-                        TotalMarks = e.TotalMarks,
-                        QuestionCount = e.ExamQuestions != null ? e.ExamQuestions.Count : 0,
-                        Status = e.Status
-                    })
-                    .ToListAsync();
+                    exams = await context.Exams
+                        .Include(e => e.Course)
+                        .Where(e => e.ExamDate >= DateTime.UtcNow.Date &&
+                                    e.Status == "Scheduled")
+                        .OrderBy(e => e.ExamDate)
+                        .ThenBy(e => e.StartTime)
+                        .Select(e => new ExamListResponseDto
+                        {
+                            Id = e.Id,
+                            Title = e.Title,
+                            CourseName = e.Course != null ? e.Course.Title : "no course",
+                            ExamDate = e.ExamDate,
+                            ExamType = e.ExamType,
+                            TotalMarks = e.TotalMarks,
+                            QuestionCount = e.ExamQuestions != null ? e.ExamQuestions.Count : 0,
+                            Status = e.Status
+                        })
+                        .ToListAsync();
                 }
                 return exams;
             }

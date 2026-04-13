@@ -4,7 +4,7 @@ using University.DTOs;
 using University.Models;
 using System.Security.Cryptography;
 using System.Text;
-using University.Services.Interfaces;
+using University.Interfaces;
 
 namespace University.Services
 {
