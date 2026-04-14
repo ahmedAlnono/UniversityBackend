@@ -165,4 +165,36 @@ namespace University.DTOs
         public int ExamId { get; set; }
         public required List<CreateExamQuestionDto> Questions { get; set; }
     }
+
+    public class StudentExamDetailsDto
+    {
+        public int ExamId { get; set; }
+        public string? Title { get; set; }
+        public string? Description { get; set; }
+        public int CourseId { get; set; }
+        public string? CourseName { get; set; }
+        public DateTime ExamDate { get; set; }
+        public TimeSpan StartTime { get; set; }
+        public TimeSpan EndTime { get; set; }
+        public int TotalMarks { get; set; }
+        public int PassingMarks { get; set; }
+        public string? ExamType { get; set; }
+        public string? Status { get; set; }
+        public List<StudentExamQuestionDto> Questions { get; set; } = [];
+    }
+
+    public class StudentExamQuestionDto
+    {
+        public int QuestionId { get; set; }
+        public string? QuestionText { get; set; }
+        public string? QuestionType { get; set; }
+        public int Marks { get; set; }
+        public List<string> Options { get; set; } = [];
+    }
+
+    public class SubmitExamQuestionAnswerDto
+    {
+        public int QuestionId { get; set; }
+        public int SelectedOptionIndex { get; set; }
+    }
 }

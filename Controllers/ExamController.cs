@@ -332,6 +332,43 @@ namespace University.Controllers
             }
         }
 
+        [Authorize(Roles = "Student")]
+        [HttpGet("student/exam/{examId}")]
+        public async Task<IActionResult> GetExamDetailsForStudent(int examId)
+        {
+            try
+            {
+                var result = await examService.GetExamDetailsForStudentAsync(examId, GetIdRole(User));
+                if (result == null)
+                {
+                    return NotFound(new { Message = "Exam not found" });
+                }
+
+                return Ok(new { Success = true, Data = result });
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Fail to get student exam details");
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
+
+        [Authorize(Roles = "Student")]
+        [HttpPost("student/exam/{examId}/answer")]
+        public async Task<IActionResult> AnswerQuestion(int examId, [FromBody] SubmitExamQuestionAnswerDto dto)
+        {
+            try
+            {
+                var result = await examService.AnswerQuestionAsync(examId, GetIdRole(User), dto);
+                return Ok(new { Success = result, Message = "Answer submitted successfully" });
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Fail to submit answer");
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
+
         private int GetIdRole(ClaimsPrincipal User)
         {
 

@@ -789,7 +789,7 @@ namespace University.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int?>("DepartmentId")
+                    b.Property<int>("DepartmentId")
                         .HasColumnType("integer");
 
                     b.Property<string>("Description")
@@ -832,8 +832,14 @@ namespace University.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("CourseCode")
+                        .HasColumnType("text");
+
                     b.Property<int>("CourseId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("CourseName")
+                        .HasColumnType("text");
 
                     b.Property<string>("DayOfWeek")
                         .IsRequired()
@@ -1190,7 +1196,9 @@ namespace University.Migrations
                 {
                     b.HasOne("University.Models.Department", "Department")
                         .WithMany("Programs")
-                        .HasForeignKey("DepartmentId");
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Department");
                 });

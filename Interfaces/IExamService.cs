@@ -23,5 +23,7 @@ namespace University.Interfaces
         Task<int> BulkImportQuestionsAsync(BulkImportQuestionsDto dto, int doctorId);
 
         Task<bool> ValidateExamTimingAsync(int examId);
+        Task<StudentExamDetailsDto?> GetExamDetailsForStudentAsync(int examId, int studentId);
+        Task<bool> AnswerQuestionAsync(int examId, int studentId, SubmitExamQuestionAnswerDto dto);
     }
 }
