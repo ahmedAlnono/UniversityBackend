@@ -133,7 +133,9 @@ builder.Services.AddScoped<IProgramModelService, ProgramModelService>();
 builder.Services.AddScoped<IStudentService, StudentService>();
 builder.Services.AddScoped<IDoctorService, DoctorService>();
 builder.Services.AddScoped<IExamService, ExamService >();
+builder.Services.AddScoped<IScheduleService, ScheduleService>();
 builder.Services.AddSingleton<IPasswordService, PasswordService>();
+
 // builder.Services.AddStackExchangeRedisCache(options =>
 // {
 //     options.Configuration = builder.Configuration.GetConnectionString("Redis");

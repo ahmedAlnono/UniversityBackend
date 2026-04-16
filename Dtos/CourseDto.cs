@@ -96,7 +96,7 @@ namespace University.DTOs
     public class BulkEnrollmentDto
     {
         public int CourseId { get; set; }
-        public List<int> StudentIds { get; set; } = new();
+        public List<int> StudentIds { get; set; } = [];
     }
 
     public class BulkEnrollmentResultDto
@@ -104,7 +104,7 @@ namespace University.DTOs
         public int Total { get; set; }
         public int Successful { get; set; }
         public int Failed { get; set; }
-        public List<string> Errors { get; set; } = new();
+        public List<string> Errors { get; set; } = [];
     }
 
     public class CourseStatisticsDto
@@ -114,7 +114,7 @@ namespace University.DTOs
         public int Dropped { get; set; }
         public double AverageGrade { get; set; }
         public double PassRate { get; set; }
-        public Dictionary<string, int> GradeDistribution { get; set; } = new();
+        public Dictionary<string, int> GradeDistribution { get; set; } = [];
     }
     public class StudentCourseStatisticsDto
     {
@@ -122,7 +122,7 @@ namespace University.DTOs
         public int AvailableSeats { get; set; }
         public double AverageGrade { get; set; }
         public double PassRate { get; set; }
-        public Dictionary<string, int> GradeDistribution { get; set; } = new();
+        public Dictionary<string, int> GradeDistribution { get; set; } = [];
         public double AverageAttendance { get; set; }
         public int TotalMaterials { get; set; }
         public int TotalResources { get; set; }
@@ -158,19 +158,19 @@ namespace University.DTOs
         public string ProgramName { get; set; } = string.Empty;
 
         // Schedule Information
-        public List<ScheduleDto> Schedule { get; set; } = new();
+        public List<ScheduleDto> Schedule { get; set; } = [];
 
         // Student's Progress in this Course
         public StudentCourseProgressDto Progress { get; set; } = new();
 
         // Course Materials
-        public List<CourseMaterialDto> Materials { get; set; } = new();
+        public List<CourseMaterialDto> Materials { get; set; } = [];
 
         // Assignments
-        public List<AssignmentSummaryDto> Assignments { get; set; } = new();
+        public List<AssignmentSummaryDto> Assignments { get; set; } = [];
 
         // Exams
-        public List<ExamSummaryDto> Exams { get; set; } = new();
+        public List<ExamSummaryDto> Exams { get; set; } = [];
 
         // Statistics
         public StudentCourseStatisticsDto Statistics { get; set; } = new();
@@ -179,10 +179,10 @@ namespace University.DTOs
         public EnrollmentStatusDto EnrollmentStatus { get; set; } = new();
 
         // Prerequisites
-        public PrerequisiteDto Prerequisite { get; set; } = new();
+        public PrerequisiteDto? Prerequisite { get; set; } = new();
 
         // Resources
-        public List<ResourceDto> Resources { get; set; } = new();
+        public List<ResourceDto> Resources { get; set; } = [];
     }
 
     public class InstructorInfoDto

@@ -56,36 +56,8 @@ namespace University.Controllers
                 return BadRequest("cann't get programs");
                 throw;
             }
-        }
+        }   
 
-        [Authorize(Roles ="Doctor")]
-        [HttpGet("programs/{programId}/schedules")]
-        public async Task<ActionResult> GetProgramSchedules(int programId)
-        {
-            try
-            {
-                return Ok(await programModelService.GetProgramSchedulesAsync(programId,GetIdRole(User)));
-            }
-            catch (System.Exception ex)
-            {
-                return BadRequest(ex);
-            }
-        }
-        
-        [Authorize(Roles ="Doctor")]
-        [HttpPost("schedules")]
-        public async Task<ActionResult> CreateScheduleAsync(CreateScheduleDto dto)
-        {
-            try
-            {
-                return Ok(await doctorService.CreateScheduleAsync(dto,GetIdRole(User) ));
-            }
-            catch (System.Exception ex)
-            {
-                return BadRequest(ex);
-            }
-        }
-        
         
         private int GetIdRole(ClaimsPrincipal User)
         {

@@ -9,19 +9,17 @@ namespace University.Models
         [Key]
         public int Id { get; set; }
 
-        [Required]
         public int ExamId { get; set; }
 
-        [Required]
         public int StudentId { get; set; }
 
         public int MarksObtained { get; set; }
 
         public double Percentage { get; set; }
 
-        public required string Grade { get; set; }
+        public string? Grade { get; set; }
 
-        public required string Remarks { get; set; }
+        public string? Remarks { get; set; }
 
         public bool IsPassed { get; set; }
 

@@ -25,5 +25,7 @@ namespace University.Interfaces
         Task<bool> ValidateExamTimingAsync(int examId);
         Task<StudentExamDetailsDto?> GetExamDetailsForStudentAsync(int examId, int studentId);
         Task<bool> AnswerQuestionAsync(int examId, int studentId, SubmitExamQuestionAnswerDto dto);
+        public Task<bool> SubmitExamAnswersAsync(int examId, int studentId, ExamSubmissionDto dtos);
+
     }
 }

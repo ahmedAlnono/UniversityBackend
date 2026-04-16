@@ -271,7 +271,9 @@ namespace University.Services
                         TotalMarks = e.TotalMarks,
                         QuestionCount = e.ExamQuestions != null ? e.ExamQuestions.Count : 0,
                         Questions = e.ExamQuestions,
-                        Status = e.Status
+                        Status = e.Status,
+                        StartTime = e.StartTime,
+                        EndTime = e.EndTime
                     })
                     .ToListAsync();
 
@@ -559,6 +561,10 @@ namespace University.Services
 
                 await ValidateStudentExamAccessAsync(exam, studentId);
 
+                if (await context.ExamResults.AnyAsync(e => e.ExamId == exam.Id && e.StudentId == studentId))
+                {
+                    throw new Exception("you enterd exam already");
+                }
                 return new StudentExamDetailsDto
                 {
                     ExamId = exam.Id,
@@ -631,8 +637,6 @@ namespace University.Services
                         StudentId = studentId,
                         MarksObtained = 0,
                         Percentage = 0,
-                        Grade = "Pending",
-                        Remarks = "In Progress",
                         IsPassed = false,
                         GradedDate = DateTime.UtcNow,
                         EnrollmentId = enrollmentId
@@ -674,7 +678,7 @@ namespace University.Services
                     ? 0
                     : (double)examResult.MarksObtained / exam.TotalMarks * 100;
                 examResult.IsPassed = examResult.MarksObtained >= exam.PassingMarks;
-                examResult.Grade = examResult.IsPassed ? "Pass" : "Fail";
+                // examResult.Grade = examResult.IsPassed ? 0 : ;
 
                 var answeredQuestionsCount = await context.Set<ExamAnswer>()
                     .CountAsync(a => a.ExamResultId == examResult.Id);
@@ -692,6 +696,236 @@ namespace University.Services
                 throw;
             }
         }
+        
+        // public async Task<bool> SubmitExamAsnwersAsync(int examId, int studentId, ExamSubmissionDto dtos)
+        // {
+        //     try
+        //     {
+        //         var exam = await context.Exams
+        //             .Include(e => e.ExamQuestions)
+        //             .FirstOrDefaultAsync(e => e.Id == examId)
+        //             ?? throw new Exception("Exam not found");
+
+        //         await ValidateStudentExamAccessAsync(exam, studentId);
+
+        //         if (dtos.Answers != null && dtos.Answers.Any())
+        //         {
+        //             var examResult = await context.ExamResults
+        //                 .FirstOrDefaultAsync(r => r.ExamId == examId && r.StudentId == studentId);
+
+        //             var enrollmentId = await GetStudentEnrollmentIdForCourseAsync(studentId, exam.CourseId);
+
+        //             if (examResult == null)
+        //             {
+        //                 examResult = new ExamResult
+        //                 {
+        //                     ExamId = examId,
+        //                     StudentId = studentId,
+        //                     MarksObtained = 0,
+        //                     Percentage = 0,
+        //                     IsPassed = false,
+        //                     GradedDate = DateTime.UtcNow,
+        //                     EnrollmentId = enrollmentId
+        //                 };
+        //                 context.ExamResults.Add(examResult);
+        //                 await context.SaveChangesAsync();
+        //             }
+        //             foreach (var dto in dtos.Answers)
+        //             {
+        //                 var question = exam.ExamQuestions?.FirstOrDefault(q => q.Id == dto.QuestionId)
+        //                     ?? throw new Exception($"Question not found in this exam: {dto.QuestionId}");
+
+        //                 var options = question.GetOptions();
+
+        //                 if (dto.SelectedOptionIndex < 0 || dto.SelectedOptionIndex >= options.Count)
+        //                 {
+        //                     throw new Exception($"Invalid selected option index for question {dto.QuestionId}");
+        //                 }
+
+        //                 var selectedAnswer = options[dto.SelectedOptionIndex];
+        //                 var isCorrect = string.Equals(
+        //                     selectedAnswer.Trim(),
+        //                     question.CorrectAnswer.Trim(),
+        //                     StringComparison.OrdinalIgnoreCase
+        //                 );
+
+        //                 var existingAnswer = await context.Set<ExamAnswer>()
+        //                     .FirstOrDefaultAsync(a => a.ExamResultId == examResult.Id && a.ExamQuestionId == dto.QuestionId);
+
+        //                 var previousMarks = existingAnswer != null && existingAnswer.IsCorrect ? question.Marks : 0;
+        //                 var newMarks = isCorrect ? question.Marks : 0;
+
+        //                 if (existingAnswer == null)
+        //                 {
+        //                     context.Set<ExamAnswer>().Add(new ExamAnswer
+        //                     {
+        //                         ExamQuestionId = dto.QuestionId,
+        //                         ExamResultId = examResult.Id,
+        //                         Answer = dto.SelectedOptionIndex,
+        //                         IsCorrect = isCorrect
+        //                     });
+        //                 }
+        //                 else
+        //                 {
+        //                     existingAnswer.Answer = dto.SelectedOptionIndex;
+        //                     existingAnswer.IsCorrect = isCorrect;
+        //                 }
+
+        //                 examResult.MarksObtained += newMarks - previousMarks;
+        //                 if (examResult.MarksObtained < 0)
+        //                 {
+        //                     examResult.MarksObtained = 0;
+        //                 }
+
+        //                 examResult.Percentage = exam.TotalMarks == 0
+        //                     ? 0
+        //                     : (double)examResult.MarksObtained / exam.TotalMarks * 100;
+        //                 examResult.IsPassed = examResult.MarksObtained >= exam.PassingMarks;
+
+        //                 var answeredQuestionsCount = await context.Set<ExamAnswer>()
+        //                     .CountAsync(a => a.ExamResultId == examResult.Id);
+        //                 examResult.Remarks = answeredQuestionsCount >= (exam.ExamQuestions?.Count ?? 0)
+        //                     ? "Completed"
+        //                     : "In Progress";
+        //                 examResult.GradedDate = DateTime.UtcNow;
+        //             }
+        //             await context.SaveChangesAsync();
+        //         }
+
+        //         return true;
+        //     }
+        //     catch (Exception ex)
+        //     {
+        //         logger.LogError(ex, "Failed to answer all questions for student {StudentId} and exam {ExamId}", studentId, examId);
+        //         throw;
+        //     }
+        // }
+        public async Task<bool> SubmitExamAnswersAsync(int examId, int studentId, ExamSubmissionDto dtos)
+        {
+            try
+            {
+                // Load all required data in parallel
+                var examTask = context.Exams
+                    .Include(e => e.ExamQuestions)
+                    .FirstOrDefaultAsync(e => e.Id == examId);
+
+                var existingResultTask = context.ExamResults
+                    .FirstOrDefaultAsync(r => r.ExamId == examId && r.StudentId == studentId);
+
+                await Task.WhenAll(examTask, existingResultTask);
+
+                var exam = examTask.Result ?? throw new Exception($"Exam {examId} not found");
+                await ValidateStudentExamAccessAsync(exam, studentId);
+
+                if (dtos.Answers == null || !dtos.Answers.Any())
+                    return true;
+
+                // Get or create exam result
+                var examResult = existingResultTask.Result;
+                if (examResult == null)
+                {
+                    var enrollmentId = await GetStudentEnrollmentIdForCourseAsync(studentId, exam.CourseId);
+                    examResult = CreateExamResult(examId, studentId, enrollmentId);
+                    context.ExamResults.Add(examResult);
+                    await context.SaveChangesAsync();
+                }
+
+                // Load existing answers in one query
+                var questionIds = dtos.Answers.Select(a => a.QuestionId).ToList();
+                var existingAnswers = await context.Set<ExamAnswer>()
+                    .Where(a => a.ExamResultId == examResult.Id && questionIds.Contains(a.ExamQuestionId))
+                    .ToDictionaryAsync(a => a.ExamQuestionId);
+
+                // Create question lookup
+                var questionLookup = exam.ExamQuestions?.ToDictionary(q => q.Id)
+                    ?? new Dictionary<int, ExamQuestion>();
+
+                // Process all answers in memory
+                var answersToAdd = new List<ExamAnswer>();
+                var totalMarksObtained = examResult.MarksObtained;
+
+                foreach (var answer in dtos.Answers)
+                {
+                    if (!questionLookup.TryGetValue(answer.QuestionId, out var question))
+                        throw new Exception($"Question {answer.QuestionId} not found");
+
+                    var options = question.GetOptions();
+                    if (answer.SelectedOptionIndex < 0 || answer.SelectedOptionIndex >= options.Count)
+                        throw new Exception($"Invalid answer for question {answer.QuestionId}");
+
+                    var isCorrect = options[answer.SelectedOptionIndex].Trim()
+                        .Equals(question.CorrectAnswer.Trim(), StringComparison.OrdinalIgnoreCase);
+
+                    if (existingAnswers.TryGetValue(answer.QuestionId, out var existingAnswer))
+                    {
+                        // Update existing answer
+                        var previousMarks = existingAnswer.IsCorrect ? question.Marks : 0;
+                        var newMarks = isCorrect ? question.Marks : 0;
+                        totalMarksObtained += newMarks - previousMarks;
+
+                        existingAnswer.Answer = answer.SelectedOptionIndex;
+                        existingAnswer.IsCorrect = isCorrect;
+                    }
+                    else
+                    {
+                        // Add new answer
+                        var newAnswer = new ExamAnswer
+                        {
+                            ExamQuestionId = question.Id,
+                            ExamResultId = examResult.Id,
+                            Answer = answer.SelectedOptionIndex,
+                            IsCorrect = isCorrect
+                        };
+                        answersToAdd.Add(newAnswer);
+
+                        if (isCorrect)
+                            totalMarksObtained += question.Marks;
+                    }
+                }
+
+                // Apply all changes
+                if (answersToAdd.Any())
+                    context.Set<ExamAnswer>().AddRange(answersToAdd);
+
+                // Update exam result
+                examResult.MarksObtained = Math.Max(0, totalMarksObtained);
+                examResult.Percentage = exam.TotalMarks == 0
+                    ? 0
+                    : (double)examResult.MarksObtained / exam.TotalMarks * 100;
+                examResult.IsPassed = examResult.MarksObtained >= exam.PassingMarks;
+                examResult.GradedDate = DateTime.UtcNow;
+
+                var totalAnsweredCount = existingAnswers.Count + answersToAdd.Count;
+                examResult.Remarks = totalAnsweredCount >= (exam.ExamQuestions?.Count ?? 0)
+                    ? "Completed"
+                    : "In Progress";
+
+                // Single database save
+                await context.SaveChangesAsync();
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to submit answers for student {StudentId}, exam {ExamId}", studentId, examId);
+                throw;
+            }
+        }
+
+        private static ExamResult CreateExamResult(int examId, int studentId, int enrollmentId)
+        {
+            return new ExamResult
+            {
+                ExamId = examId,
+                StudentId = studentId,
+                EnrollmentId = enrollmentId,
+                MarksObtained = 0,
+                Percentage = 0,
+                IsPassed = false,
+                GradedDate = DateTime.UtcNow,
+                Remarks = "In Progress"
+            };
+        }
 
         private async Task ValidateStudentExamAccessAsync(Exam exam, int studentId)
         {
@@ -706,12 +940,11 @@ namespace University.Services
                 throw new Exception("Student is not enrolled in this course");
             }
 
-            var now = DateTime.UtcNow;
+            var now = DateTime.Now;
             if (exam.ExamDate.Date != now.Date)
             {
                 throw new Exception("Exam is not available today");
             }
-
             if (now.TimeOfDay < exam.StartTime || now.TimeOfDay > exam.EndTime)
             {
                 throw new Exception("Exam is not available at this time");

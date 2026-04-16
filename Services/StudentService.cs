@@ -656,8 +656,8 @@ namespace University.Services
                     !.ThenInclude(e => e.Course)
                     .Include(s => s.Attendances)
                     .FirstOrDefaultAsync(s => s.Id == studentId) ?? throw new KeyNotFoundException("Student not found");
-                var completedEnrollments = student.Enrollments?.Where(e => e.Status == "Completed").ToList() ?? new List<Enrollment>();
-                var currentEnrollments = student.Enrollments?.Where(e => e.Status == "Enrolled").ToList() ?? new List<Enrollment>();
+                var completedEnrollments = student.Enrollments?.Where(e => e.Status == "Completed").ToList() ?? [];
+                var currentEnrollments = student.Enrollments?.Where(e => e.Status == "Enrolled").ToList() ?? [];
 
                 return new StudentStatisticsDto
                 {

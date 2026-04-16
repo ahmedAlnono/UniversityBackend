@@ -692,7 +692,6 @@ namespace University.Migrations
                         .HasColumnType("integer");
 
                     b.Property<string>("Grade")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<DateTime>("GradedDate")
@@ -708,7 +707,6 @@ namespace University.Migrations
                         .HasColumnType("double precision");
 
                     b.Property<string>("Remarks")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int>("StudentId")

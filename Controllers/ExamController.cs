@@ -369,6 +369,21 @@ namespace University.Controllers
             }
         }
 
+
+        [Authorize(Roles = "Student")]
+        [HttpPost("student/exam/{examId}/submit")]
+        public async Task<ActionResult> SubmitExamAnswers(int examId, [FromBody] ExamSubmissionDto dto)
+        {
+            try
+            {
+                return Ok(await examService.SubmitExamAnswersAsync(examId,GetIdRole(User),dto));
+            }
+            catch (System.Exception)
+            {
+                throw ;
+                // return BadRequest("fail to submit answers");
+            }
+        }
         private int GetIdRole(ClaimsPrincipal User)
         {
 

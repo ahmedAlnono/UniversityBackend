@@ -66,7 +66,7 @@ namespace University.Services
             try
             {
                 var doctor = await context.Doctors
-                .Include(d => d.Department)
+                .Include(d=>d.Department)
                 .FirstOrDefaultAsync(d => d.Id == doctorId)
                 ?? throw new Exception("Doctor not found");
                 var courses = await context.Courses

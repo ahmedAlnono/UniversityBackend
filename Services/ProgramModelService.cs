@@ -4,6 +4,7 @@ using University.Data;
 using University.DTOs;
 using University.Models;
 using University.Interfaces;
+using AutoMapper.Internal;
 
 namespace University.Services
 {
@@ -177,6 +178,7 @@ namespace University.Services
             {
                 if (!await context.Doctors.AnyAsync(d => d.Id == headId))
                     throw new Exception("not allowed");
+
                 var program = await context.Programms
                 .FirstOrDefaultAsync(p => p.Id == programId)
                 ?? throw new Exception("program not found");
@@ -204,10 +206,10 @@ namespace University.Services
                         RoomNumber = s.RoomNumber,
                         ScheduleType = s.ScheduleType
                     }).ToListAsync();
-                    for (int j = 0; j < schedulesList.Count; j++)
-                    {
-                        schedules.Add(schedulesList[i]);
-                    }
+                        for (int j = 0; j < schedulesList.Count; j++)
+                        {
+                            schedules.Add(schedulesList[j]);
+                        }
                 }
                 return schedules;
             }
@@ -217,6 +219,6 @@ namespace University.Services
                 throw;
             }
         }
-      
+
     }
 }

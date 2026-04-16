@@ -527,9 +527,9 @@ namespace University.Services
                         MaterialType = m.MaterialType,
                         FileUrl = m.FileUrl,
                         UploadedAt = m.UploadedAt
-                    }).ToList() ?? new List<CourseMaterialDto>(),
+                    }).ToList() ?? [],
 
-                    Prerequisite = prerequisite,
+                    Prerequisite = prerequisite ?? null,
 
                     EnrollmentStatus = GetEnrollmentStatus(enrollment, course, prerequisite, studentId),
 
@@ -694,7 +694,7 @@ namespace University.Services
                         if (gradedSubmissions.Any())
                         {
                             progress.AssignmentsAverage = gradedSubmissions
-                                .Average(s => s.MarksObtained.Value);
+                                .Average(s => s.MarksObtained != null? s.MarksObtained.Value : 0);
                         }
                     }
                 }
@@ -841,8 +841,8 @@ namespace University.Services
 
         private async Task<StudentCourseStatisticsDto> GetCourseStatisticsAsync(Course course)
         {
-            var enrollments = course.Enrollments?.Where(e => e.Status == "Completed").ToList() ?? new List<Enrollment>();
-            var allEnrollments = course.Enrollments?.ToList() ?? new List<Enrollment>();
+            var enrollments = course.Enrollments?.Where(e => e.Status == "Completed").ToList() ?? [];
+            var allEnrollments = course.Enrollments?.ToList() ?? [];
 
             var stats = new StudentCourseStatisticsDto
             {

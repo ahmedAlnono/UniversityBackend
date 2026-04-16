@@ -32,6 +32,23 @@ namespace University.DTOs
         [Required]
         public string? ScheduleType { get; set; } = "Lecture";
     }
+    public class UpdateScheduleDto
+    {
+        [Required]
+
+        public required int Id { get; set; }
+        [Required]
+        public required string DayOfWeek { get; set; }
+        [Required]
+        public required TimeSpan StartTime { get; set; }
+        [Required]
+        public required TimeSpan EndTime { get; set; }
+        [Required]
+        public required string RoomNumber { get; set; }
+        [Required]
+        public required string Building { get; set; }
+        public string? ScheduleType { get; set; } = "Lecture";
+    }
 
     public class AttendanceDto : BaseDto
     {

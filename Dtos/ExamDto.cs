@@ -105,9 +105,21 @@ namespace University.DTOs
     public class ExamSubmissionDto
     {
         public int ExamId { get; set; }
-        public int StudentId { get; set; }
-        public Dictionary<int, string>? Answers { get; set; } // QuestionId -> Answer
+        public int? StudentId { get; set; }
+        public IEnumerable<AnswerSubmitionDto>? Answers { get; set; } // QuestionId -> Answer
+        public IEnumerable<EssayAnswerSubmitionDto>? EssayAnswers{get;set;}
     }
+    public class AnswerSubmitionDto
+    {
+        public int QuestionId { get; set; }
+        public int SelectedOptionIndex { get; set; }
+    }
+    public class EssayAnswerSubmitionDto
+    {
+        public int QuestionId { get; set; }
+        public string? Answer { get; set; }
+    }
+
     public class ExamQuestionResponseDto
     {
         public int Id { get; set; }
@@ -157,7 +169,9 @@ namespace University.DTOs
         public int QuestionCount { get; set; }
         // public bool IsPublished { get; set; }
         public string? Status { get; set; }
-        public IEnumerable<ExamQuestion>? Questions {get;set;}
+        public IEnumerable<ExamQuestion>? Questions { get; set; }
+        public TimeSpan? StartTime { get; set; }
+        public TimeSpan? EndTime { get; set; }
     }
 
     public class BulkImportQuestionsDto

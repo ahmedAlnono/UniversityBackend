@@ -349,7 +349,7 @@ namespace University.Services
                 Total = studentIds.Count,
                 Successful = 0,
                 Failed = 0,
-                Errors = new List<string>()
+                Errors = []
             };
 
             try
