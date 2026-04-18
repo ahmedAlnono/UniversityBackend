@@ -134,6 +134,7 @@ builder.Services.AddScoped<IStudentService, StudentService>();
 builder.Services.AddScoped<IDoctorService, DoctorService>();
 builder.Services.AddScoped<IExamService, ExamService >();
 builder.Services.AddScoped<IScheduleService, ScheduleService>();
+builder.Services.AddScoped<IGradeService, GradeService>();
 builder.Services.AddSingleton<IPasswordService, PasswordService>();
 
 // builder.Services.AddStackExchangeRedisCache(options =>

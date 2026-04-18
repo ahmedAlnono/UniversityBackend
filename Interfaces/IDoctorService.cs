@@ -9,6 +9,10 @@ namespace University.Interfaces
         public Task<DoctorDto?> GetDoctorsAsync(int doctorId);
         public Task<DoctorDashBoardStatistics?> GetDoctorDashBoardStatisticsAsync(int doctorId);
         public Task<bool?> CreateScheduleAsync(CreateScheduleDto dto, int headId);
+        public Task<bool?> UpdateEnrollmentGradeAsync(UpdateEnrollmentGradeDto dto);
+
+        public Task<IEnumerable<StudentsGradesDto>> GetStudentGradesAsync(int doctorId);
+        public Task<bool?> FinishEnrollmentsInSemester(FinishSemester dto, int doctorId);
 
     }
 }

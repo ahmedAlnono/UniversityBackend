@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using University.Models;
 
 namespace University.DTOs
@@ -71,7 +72,7 @@ namespace University.DTOs
         public string? CourseCode { get; set; }
         public DateTime EnrollmentDate { get; set; }
         public string? Status { get; set; }
-        public double Grade { get; set; }
+        public double? Grade { get; set; } = 0;
         public string? LetterGrade { get; set; }
         public int? AttendancePercentage { get; set; }
         public DateTime? CompletionDate { get; set; }
@@ -81,6 +82,11 @@ namespace University.DTOs
     {
         public int StudentId { get; set; }
         public int CourseId { get; set; }
+    }
+    public class FinishSemester
+    {
+        public int Semester{get;set;}
+        public int CourseId {get;set;}
     }
 
     public class UpdateEnrollmentDto
@@ -262,7 +268,7 @@ namespace University.DTOs
 
     public class EnrollmentStatusDto
     {
-        public int Id {get;set;}
+        public int Id { get; set; }
         public bool IsEnrolled { get; set; }
         public bool IsCompleted { get; set; }
         public bool IsWaitlisted { get; set; }
@@ -289,6 +295,17 @@ namespace University.DTOs
         public string Type { get; set; } = string.Empty; // Link, Book, Video, Document
         public string Url { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
+    }
+
+    public class UpdateEnrollmentGradeDto
+    {
+        [Required]
+        public int StudentId {get;set;}
+        [Required]
+        public int CourseId {get;set;}
+        public double Grade { get; set; }
+        public string? LetterGrade { get; set; }
+        public int AttendancePercentage { get; set; }
     }
 
 }

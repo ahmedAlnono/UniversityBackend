@@ -18,7 +18,7 @@ namespace University.Models
 
         public required string Status { get; set; } = "Enrolled"; // Enrolled, Completed, Dropped, Faild
 
-        public double Grade { get; set; }
+        public double? Grade { get; set; }
 
         public string? LetterGrade { get; set; } = string.Empty;
 
@@ -26,6 +26,8 @@ namespace University.Models
 
         public DateTime? CompletionDate { get; set; }
         public bool IsActive { get; set; }
+
+        public int AcademicYear { get; set; }
 
         public int Semester { get; set; }
         // Navigation properties

@@ -56,9 +56,56 @@ namespace University.Controllers
                 return BadRequest("cann't get programs");
                 throw;
             }
-        }   
+        }
 
-        
+
+        [Authorize(Roles = "Doctor")]
+        [HttpPut("update-grade")]
+        public async Task<ActionResult> UpdateEnrollmentGrade([FromBody] UpdateEnrollmentGradeDto dto)
+        {
+            try
+            {
+                return Ok(await doctorService.UpdateEnrollmentGradeAsync(dto));
+            }
+            catch (System.Exception)
+            {
+                logger.LogError("Fail to update enrollment grade");
+                return BadRequest("Can't update enrollment grade");
+            }
+        }
+
+        [Authorize(Roles = "Doctor")]
+        [HttpGet("student-grades")]
+        public async Task<ActionResult> GetStudentGrades()
+        {
+            try
+            {
+                var doctorId = GetIdRole(User);
+                return Ok(await doctorService.GetStudentGradesAsync(doctorId));
+            }
+            catch (System.Exception)
+            {
+                logger.LogError("Fail to get student grades");
+                return BadRequest("Can't get student grades");
+            }
+        }
+
+        [Authorize(Roles = "Doctor")]
+        [HttpPost("finish-semester")]
+        public async Task<ActionResult> FinishEnrollmentsInSemester([FromBody] FinishSemester dto)
+        {
+            try
+            {
+                var doctorId = GetIdRole(User);
+                return Ok(await doctorService.FinishEnrollmentsInSemester(dto, doctorId));
+            }
+            catch (System.Exception)
+            {
+                logger.LogError("Fail to finish semester enrollments");
+                return BadRequest("Can't finish semester enrollments");
+            }
+        }
+
         private int GetIdRole(ClaimsPrincipal User)
         {
             var id = User.Claims.Select(c => new

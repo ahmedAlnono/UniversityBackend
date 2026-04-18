@@ -47,7 +47,7 @@ namespace University.Services
                     HeadOfDepartmentId = dto.HeadOfDepartmentId,
                     FacultyId = dto.FacultyId,
                     EstablishedDate = dto.EstablishedDate,
-                    // MinPersentage = dto.MinPersentage,
+                    MinPersentage = dto.MinPersentage,
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
                 };
@@ -93,7 +93,11 @@ namespace University.Services
                     department.Description = dto.Description;
                     hasChanges = true;
                 }
-
+                if (dto.MinPersentage !=0)
+                {
+                    department.MinPersentage = dto.MinPersentage;
+                    hasChanges = true;
+                }
                 if (hasChanges)
                 {
                     department.UpdatedAt = DateTime.UtcNow;

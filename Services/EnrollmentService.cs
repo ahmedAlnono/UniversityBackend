@@ -16,7 +16,7 @@ namespace University.Services
         private const int CACHE_DURATION_MINUTES = 30;
         private const string ENROLLMENT_CACHE_KEY_PREFIX = "enrollment_";
         private const string STUDENT_ENROLLMENTS_CACHE_KEY = "student_enrollments_";
-    
+
         public async Task<int> CreateEnrollment(CreateEnrollmentDto dto)
         {
             try
@@ -81,7 +81,7 @@ namespace University.Services
                     IsActive = isActive
                 };
                 context.Enrollments.Add(enrollment);
-                course.EnrolledStudents+=1;
+                course.EnrolledStudents += 1;
                 await context.SaveChangesAsync();
                 return enrollment.Id;
             }
@@ -170,7 +170,7 @@ namespace University.Services
                         CourseTitle = e.Course != null ? e.Course.Title : "no course",
                         CourseCode = e.Course != null ? e.Course.Code : "no course",
                         Status = e.Status,
-                        Grade = e.Grade,
+                        Grade = e.Grade != null ? e.Grade : 0,
                         LetterGrade = e.LetterGrade,
                         EnrollmentDate = e.EnrollmentDate,
                         CompletionDate = e.CompletionDate
@@ -276,7 +276,7 @@ namespace University.Services
                 {
                     throw new Exception("No Enrollments to get gpa");
                 }
-                double TotalGrades = enrollments.Sum(r => r.Grade * r.HoursPerWeek);
+                double TotalGrades = enrollments.Sum(r => r.Grade ?? 0 * r.HoursPerWeek);
                 int TotalHours = enrollments.Sum(r => r.HoursPerWeek);
                 if (TotalHours == 0)
                 {
@@ -320,7 +320,7 @@ namespace University.Services
                 {
                     throw new UnauthorizedAccessException("You can only drop your own enrollments");
                 }
-                if(enrollment.Status == "Dropped")
+                if (enrollment.Status == "Dropped")
                 {
                     logger.LogWarning("try to drop dropped enrollment");
                     return false;
@@ -328,7 +328,7 @@ namespace University.Services
                 // Update status instead of deleting (soft delete)
                 enrollment.Status = "Dropped";
                 enrollment.CompletionDate = DateTime.UtcNow;
-                enrollment.Course?.EnrolledStudents-=1;
+                enrollment.Course?.EnrolledStudents -= 1;
 
                 await context.SaveChangesAsync();
                 logger.LogInformation("Enrollment {EnrollmentId} dropped by user {UserId}", enrollmentId, userId);
@@ -417,10 +417,10 @@ namespace University.Services
                                    Completed = g.Count(e => e.Status == "Completed"),
                                    Dropped = g.Count(e => e.Status == "Dropped"),
                                    AverageGrade = g.Where(e => e.Status == "Completed").Any()
-                                       ? g.Where(e => e.Status == "Completed").Average(e => e.Grade)
+                                       ? g.Where(e => e.Status == "Completed").Average(e => e.Grade ?? 0)
                                        : 0,
                                    PassRate = g.Where(e => e.Status == "Completed").Any()
-                                       ? (double)g.Count(e => e.Status == "Completed" && e.Grade >= 60)
+                                       ? (double)g.Count(e => e.Status == "Completed" && (e.Grade ?? 0) >= 60)
                                          / g.Count(e => e.Status == "Completed") * 100
                                        : 0
                                })
@@ -489,7 +489,6 @@ namespace University.Services
                 throw;
             }
         }
-
         public async Task<bool> UpdateGradeAsync(int enrollmentId, double grade, string? feedback)
         {
             try
@@ -524,10 +523,10 @@ namespace University.Services
                 throw;
             }
         }
-        private void InvalidateStudentEnrollmentsCache(int studentId )
+        private void InvalidateStudentEnrollmentsCache(int studentId)
         {
-                string cacheKey = $"{ENROLLMENT_CACHE_KEY_PREFIX}{studentId}";
-                memoryCache.Remove(cacheKey);
+            string cacheKey = $"{ENROLLMENT_CACHE_KEY_PREFIX}{studentId}";
+            memoryCache.Remove(cacheKey);
         }
     }
 }

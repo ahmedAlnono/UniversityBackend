@@ -135,12 +135,12 @@ namespace University.DTOs
         [EmailAddress]
         [MinLength(10)]
         public string? Email { get; set; }
-        [Length(8,8)]
+        [Length(8, 8)]
         public string? StudentNumber { get; set; }
         public required string Password { get; set; }
     }
 
-     public class UpcomingExamDto
+    public class UpcomingExamDto
     {
         public int ExamId { get; set; }
         public string ExamTitle { get; set; } = string.Empty;
@@ -152,28 +152,38 @@ namespace University.DTOs
         public int DurationInMinutes { get; set; }
         public int TotalMarks { get; set; }
         public int PassingMarks { get; set; }
-        
+
         // Course Information
         public int CourseId { get; set; }
         public string CourseName { get; set; } = string.Empty;
         public string CourseCode { get; set; } = string.Empty;
         public string CourseTitle { get; set; } = string.Empty;
-        
+
         // Doctor Information
         public int? DoctorId { get; set; }
         public string DoctorName { get; set; } = string.Empty;
-        
+
         // Status
         public string Status { get; set; } = string.Empty;
         public bool IsPassed { get; set; }
         public bool IsCompleted { get; set; }
-        
+
         // Days remaining
         public int DaysRemaining { get; set; }
         public string TimeUntilExam { get; set; } = string.Empty;
-        
+
         // Student's preparation status (optional)
         public bool HasSubmitted { get; set; }
         public double? StudentScore { get; set; }
+    }
+
+    public class StudentsGradesDto
+    {
+        public string CourseTitle { get; set; } = "";
+        public string CourseCode { get; set; } = "";
+        public int CourseSemester { get; set; }
+        public EnrollmentDto? EnrollmentsStatus { get; set; }
+        public IEnumerable<ExamResultDto> ExamResults { get; set; } = [];
+        public string ProgramName { get; set; } = "";
     }
 }

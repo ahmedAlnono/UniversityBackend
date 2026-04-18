@@ -673,7 +673,7 @@ namespace University.Services
             {
                 progress.EnrollmentStatus = enrollment.Status;
                 progress.EnrollmentDate = enrollment.EnrollmentDate;
-                progress.CurrentGrade = enrollment.Grade;
+                progress.CurrentGrade = enrollment.Grade ?? 0;
                 progress.LetterGrade = enrollment.LetterGrade ?? "N/A";
                 progress.AttendancePercentage = enrollment.AttendancePercentage;
 
@@ -848,7 +848,7 @@ namespace University.Services
             {
                 TotalEnrolledStudents = allEnrollments.Count,
                 AvailableSeats = Math.Max(0, course.MaxStudents - allEnrollments.Count),
-                AverageGrade = enrollments.Any() ? enrollments.Average(e => e.Grade) : 0,
+                AverageGrade = enrollments.Any() ? enrollments.Average(e => e.Grade??0) : 0,
                 PassRate = enrollments.Any()
                     ? (double)enrollments.Count(e => e.Grade >= 60) / enrollments.Count * 100
                     : 0,

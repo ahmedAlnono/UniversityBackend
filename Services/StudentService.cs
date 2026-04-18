@@ -217,7 +217,7 @@ namespace University.Services
                             Credits = e.Course.Credits,
                             DoctorName = e.Course.Doctor?.FullName!,
                             Status = e.Status,
-                            Grade = e.Grade,
+                            Grade = e.Grade ?? 0,
                             LetterGrade = e.LetterGrade!
                         }).ToList() ?? [],
 
@@ -232,7 +232,7 @@ namespace University.Services
                             Credits = e.Course.Credits,
                             DoctorName = e.Course.Doctor?.FullName!,
                             Status = e.Status,
-                            Grade = e.Grade,
+                            Grade = e.Grade ?? 0,
                             LetterGrade = e.LetterGrade!,
                             CompletionDate = e.CompletionDate
                         }).ToList() ?? [],
@@ -704,7 +704,7 @@ namespace University.Services
                         {
                             Semester = g.Key!,
                             CoursesCount = g.Count(),
-                            AverageGrade = g.Average(e => e.Grade),
+                            AverageGrade = g.Average(e => e.Grade??0),
                             CreditsEarned = g.Sum(e => e.Course?.Credits ?? 0)
                         }).ToList() ?? []
                 };

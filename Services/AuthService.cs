@@ -124,7 +124,6 @@ namespace University.Services
                 using var hmac = new HMACSHA512();
                 var passwordSalt = hmac.Key;
                 var passwordHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(registerDto.Password));
-                Console.WriteLine(DateTime.Now);
                 var doctor = new Doctor
                 {
                     FirstName = registerDto.FirstName,

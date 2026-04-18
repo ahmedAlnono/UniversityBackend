@@ -34,21 +34,25 @@ namespace University.DTOs
         [Range(1, int.MaxValue)]
         public int FacultyId { get; set; }
         public DateTime EstablishedDate { get; set; }
+        [Required]
+        [Range(40, 100)]
+        public int MinPersentage {get;set;}
     }
 
     public class UpdateDepartmentDto
     {
         [Required]
-        public required int Id {get;set;}
+        public required int Id { get; set; }
         [Required]
         [StringLength(20)]
         public required string Name { get; set; }
         [Required]
         public required string Description { get; set; }
-        // [Required]
-        // public required int HeadOfDepartmentId { get; set; }
-        // [Required]
-        // public required int FacultyId { get; set; }
+        public int MinPersentage { get; set; } = 0;
+        [Required]
+        public required int HeadOfDepartmentId { get; set; }
+        [Required]
+        public required int FacultyId { get; set; }
     }
     public class UpdateHeadOfDepartment
     {
