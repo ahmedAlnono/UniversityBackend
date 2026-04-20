@@ -210,15 +210,8 @@ namespace University.Controllers
         {
             try
             {
-                var claims = User.Claims.Select(c => new
-                {
-                    Type = c.Type,
-                    Value = c.Value,
-                    ValueType = c.ValueType
-                });
-                var doctorId = claims.ToList()[0].Value;
-
-                var result = await examService.CreateQustionAsync(dto, int.Parse(doctorId));
+                logger.LogWarning("question title is {}", dto.QuestionText);
+                var result = await examService.CreateQustionAsync(dto, GetIdRole(User));
                 return Ok(new { QuestionId = result });
             }
             catch (Exception ex)

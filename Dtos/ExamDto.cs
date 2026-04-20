@@ -107,7 +107,7 @@ namespace University.DTOs
         public int ExamId { get; set; }
         public int? StudentId { get; set; }
         public IEnumerable<AnswerSubmitionDto>? Answers { get; set; } // QuestionId -> Answer
-        public IEnumerable<EssayAnswerSubmitionDto>? EssayAnswers{get;set;}
+        public IEnumerable<EssayAnswerSubmitionDto>? EssayAnswers { get; set; }
     }
     public class AnswerSubmitionDto
     {

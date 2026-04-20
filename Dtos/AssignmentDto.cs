@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace University.DTOs
 {
     public class AssignmentDto : BaseDto
@@ -20,18 +22,25 @@ namespace University.DTOs
 
     public class CreateAssignmentDto
     {
-        public string? Title { get; set; }
-        public string? Description { get; set; }
+        [Required]
+        public required string Title { get; set; }
+        [Required]
+        public required string Description { get; set; }
+        [Required]
         public int CourseId { get; set; }
+        [Required]
         public DateTime DueDate { get; set; }
+        [Required]
         public int TotalMarks { get; set; }
-        public string? AssignmentType { get; set; }
+        [Required]
+        public required string AssignmentType { get; set; }
         public List<string>? FileAttachments { get; set; }
-        public bool IsGroupAssignment { get; set; }
+        public bool IsGroupAssignment { get; set; } = false;
     }
 
     public class UpdateAssignmentDto
     {
+        public required int Id {get;set;}
         public string? Title { get; set; }
         public string? Description { get; set; }
         public DateTime DueDate { get; set; }
